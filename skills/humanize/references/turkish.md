@@ -15,7 +15,8 @@ Linux, Türk Hava Yolları.
 3. Formulas and vocabulary
 4. Email, LinkedIn, marketing copy
 5. Translationese
-6. Things that look like signs and are not
+6. The circumflex (â, î, û)
+7. Things that look like signs and are not
 
 ## 1. What the measurement showed
 
@@ -108,7 +109,26 @@ imperatives at the end. Say what the product does, who it is for and what it can
 - "Bir geliştirici olarak, …" as an opening is a translation of *as a developer*.
 - Capitalising Every Word in a heading is an established Turkish convention and not a sign by itself. Follow the source text.
 
-## 6. Things that look like signs and are not
+## 6. The circumflex (â, î, û)
+
+The rule is still in force ([TDK, Düzeltme İşareti](https://tdk.gov.tr/icerik/yazim-kurallari/duzeltme-isareti/)). It covers three cases:
+
+- Words that are otherwise spelled the same: "hala / hâlâ", "adet / âdet", "aşık / âşık", "hal / hâl".
+- *a* and *u* after a soft *g* or *k* in Arabic and Persian loanwords: "kâğıt", "hikâye", "dükkân", "mahkûm". In names of people and places
+  also after a soft *l*: "Lâle", "Selânik".
+- The adjective ending *-î* where it could be read as a case or possessive ending: "askerî okul", "resmî kuruluş". It stays when a suffix
+  follows: "resmîlik".
+
+Many people leave it out where the meaning is clear, so follow the text:
+
+- If the author uses it, keep it, and use it in the words you write. If the author does not, do not add it everywhere.
+- Add it where the plain form is a different word and the reader could stumble: "şirketin karı arttı" → "şirketin kârı arttı", "hala
+  bekliyoruz" → "hâlâ bekliyoruz".
+- Leave names as the source has them. Do not turn "Elazığ" into "Elâzığ" or the other way round.
+- When you compare the two versions, check these words yourself. The scanner reports a changed circumflex only in names.
+- Having it or lacking it says nothing about who wrote the text. We have not measured it, and spell checkers change it too.
+
+## 7. Things that look like signs and are not
 
 - **"-maktadır / -mektedir".** Often taken for an AI habit, but it was more frequent in the human texts. It is the normal form of formal Turkish. Simplify it where the genre allows
   (blog, email) and leave it in an official report.

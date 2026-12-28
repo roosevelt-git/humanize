@@ -153,9 +153,13 @@ FORMAT = [
 
 
 def fold(text, lang):
-    """Lower-case without changing the length (Turkish I/İ included) and straighten curly apostrophes."""
+    """Lower-case without changing the length (Turkish I/İ included) and straighten curly apostrophes.
+
+    In Turkish the circumflex goes too, because "haline" and "hâline" are both in use.
+    """
     text = text.replace("’", "'").replace("İ", "i").replace("I", "ı" if lang == "tr" else "i")
-    return "".join(low if len(low := c.lower()) == 1 else c for c in text)
+    text = "".join(low if len(low := c.lower()) == 1 else c for c in text)
+    return text.translate(str.maketrans("âîû", "aiu")) if lang == "tr" else text
 
 
 def mask(text):
@@ -168,12 +172,12 @@ def mask(text):
     return text
 
 
-ABBREVIATION = r"\b(?:[A-ZÇĞİÖŞÜ]|Dr|Prof|Doç|Av|Sn|vb|vs|bkz|örn|yy|No|Mr|Mrs|Ms|St|Jr|e\.g|i\.e|etc)\."
+ABBREVIATION = r"\b(?:[A-ZÂÇĞİÎÖŞÜÛ]|Dr|Prof|Doç|Av|Sn|vb|vs|bkz|örn|yy|No|Mr|Mrs|Ms|St|Jr|e\.g|i\.e|etc)\."
 
 
 def drop_inner_dots(text):
     """Remove dots that do not end a sentence (Dr., e.g., M.Ö., and Turkish ordinals such as 6. yüzyıl)."""
-    text = re.sub(r"(\d)\.(?=\s+[a-zçğıöşü])", r"\1", text)
+    text = re.sub(r"(\d)\.(?=\s+[a-zâçğıîöşüû])", r"\1", text)
     return re.sub(ABBREVIATION, lambda m: m.group().replace(".", ""), text)
 
 
@@ -266,7 +270,7 @@ def facts(text):
     text = re.sub(r"(?m)^(\s*(?:[-*•]|\d+[.)])\s+)\*\*[^*\n]+\*\*:?", r"\1", text)  # bold item headers are not names
     text = re.sub(r"(?m)^\s*(#.*|\s*(?:[-*•]|\d+[.)])\s+)", "\n", text.replace("**", ""))
     # A capital that opens a sentence is not a name; an apostrophe and what follows it is dropped.
-    found["name"] = {n for n in re.findall(r"(?<=[\w,;)] )([A-ZÇĞİÖŞÜ][\w-]+)", text) if n != "I"}
+    found["name"] = {n for n in re.findall(r"(?<=[\w,;)] )([A-ZÂÇĞİÎÖŞÜÛ][\w-]+)", text) if n != "I"}
     return found
 
 

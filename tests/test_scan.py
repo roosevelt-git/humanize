@@ -40,6 +40,12 @@ class Patterns(unittest.TestCase):
         self.assertEqual("ışık istanbul", scan.fold("IŞIK İSTANBUL", "tr"))
         self.assertIn("Vague attribution", names("UZMANLARA GÖRE hava ısınıyor.", "tr"))
 
+    def test_turkish_circumflex(self):
+        for text in ("Kule şehrin simgesi haline geldi.", "Kule şehrin simgesi hâline geldi."):
+            with self.subTest(text=text):
+                self.assertIn("Inflated significance", names(text, "tr"))
+        self.assertEqual("hala aşık", scan.fold("HÂLÂ ÂŞIK", "tr"))
+
     def test_name_list_is_not_a_triad(self):
         self.assertNotIn("Rule of three", names("It was built by Kepler, Galileo and Newton.", "en"))
         self.assertIn("Rule of three", names("It is fast, secure and scalable.", "en"))
@@ -90,6 +96,11 @@ class Compare(unittest.TestCase):
                 ("See https://a.org/x and https://a.org/xy.", "See https://a.org/xy.", "  LOST  link: https://a.org/x")):
             with self.subTest(old=old, new=new):
                 self.assertEqual([line], scan.compare(old, new))
+
+    def test_name_with_a_circumflex(self):
+        self.assertEqual(["  LOST  name: Âşık"], scan.compare("Kitapta Âşık Veysel var.", "Kitapta Veysel var."))
+        self.assertEqual(["  LOST  name: Hakkâri", "  ADDED name: Hakkari"],
+                         scan.compare("Orada Hakkâri de var.", "Orada Hakkari de var."))
 
     def test_punctuation_and_suffixes_are_not_a_difference(self):
         for old, new in (("It began in 2019: a small team.", "It began in 2019 as a small team."),
