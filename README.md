@@ -18,14 +18,7 @@ It then asks you how much shorter the delays got, because that number would help
 
 ## Install
 
-As a plugin, inside Claude Code:
-
-```
-/plugin marketplace add roosevelt-git/humanize
-/plugin install humanize@humanize
-```
-
-Or clone it and link the skill folder:
+Clone it and link the skill folder:
 
 ```sh
 git clone https://github.com/roosevelt-git/humanize.git
@@ -44,7 +37,7 @@ Say what you want in your own words:
 - "write a release note for this, and don't make it sound generated"
 - "şu yazı AI kokuyor, düzelt"
 
-You can also call it by name: `/humanize` if you linked the folder, `/humanize:humanize` if you installed the plugin.
+You can also call it by name: `/humanize`.
 
 ## How it works
 
