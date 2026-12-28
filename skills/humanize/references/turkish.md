@@ -112,8 +112,11 @@ imperatives at the end. Say what the product does, who it is for and what it can
 
 ## 6. Punctuation
 
-The spelling rules here come from [TDK, Noktalama İşaretleri](https://tdk.gov.tr/icerik/yazim-kurallari/noktalama-isaretleri-aciklamalar/). Of
-these marks we measured only the semicolon (section 1). Commas and dashes are a matter of good Turkish here, not evidence about who wrote the
+The spelling rules here come from TDK: [Noktalama İşaretleri](https://tdk.gov.tr/icerik/yazim-kurallari/noktalama-isaretleri-aciklamalar/),
+[Kesme İşareti](https://tdk.gov.tr/icerik/yazim-kurallari/kesme-isareti/),
+[Sayıların Yazılışı](https://tdk.gov.tr/icerik/yazim-kurallari/sayilarin-yazilisi/) and
+[Büyük Harflerin Kullanıldığı Yerler](https://tdk.gov.tr/icerik/yazim-kurallari/buyuk-harflerin-kullanildigi-yerler/). Of these marks we
+measured only the semicolon (section 1). Commas and dashes are a matter of good Turkish here, not evidence about who wrote the
 text.
 
 **Semicolon.** The model texts had a median of 8 per 1000 words and the human ones 0, so do not add any. Keep it where TDK asks for it:
@@ -126,18 +129,29 @@ dağıldı."
 - after "da / de" used as a conjunction;
 - after -ınca, -dıkça, -madan and similar endings, unless several follow one another: "Toplantı bitince, ekip dağıldı." → "Toplantı bitince ekip
   dağıldı.";
-- after the conditional -sa / -se: "Vaktin olursa, ara." → "Vaktin olursa ara."
+- after the conditional -sa / -se: "Vaktin olursa, ara." → "Vaktin olursa ara." Conditions in a row keep the comma between them: "Vaktin
+  olursa, yolun düşerse uğra."
 
 After a short opening ("Ayrıca,", "Bu süreçte,", "Bugün,") it is not required. Drop it if the sentence reads well without it, above all when
 every sentence opens that way. Keep the comma that prevents a misreading: after "bu", "şu", "o" as the subject ("Bu, kolay olmaz."), after a
 subject far from its verb, after "evet" and "hayır", around an aside, and between short sentences in a row.
 
 **Em dash (—).** In Turkish it opens a line of dialogue, and in plays it follows the speaker's name. Leave it there. TDK gives it no other use, so
-inside a sentence use commas, parentheses or a new sentence: "Sonuç — beklendiği gibi — iyiydi." → "Sonuç, beklendiği gibi, iyiydi." The
-advice in signs.md to keep a few dashes is for English.
+inside a sentence use commas, parentheses or a new sentence: "Sonuç — beklendiği gibi — iyiydi." → "Sonuç, beklendiği gibi, iyiydi." TDK
+also allows short dashes that touch the aside: "Sonuç -beklendiği gibi- iyiydi." The advice in signs.md to keep a few dashes is for English.
 
-**En dash (–).** Inside a sentence treat it like the em dash. In ranges and pairs write a short dash without spaces: "2019-2021", "Ankara-İzmir
-yolu". If the source uses "–" there throughout, leave it.
+**En dash (–).** Treat it like the em dash: leave it at the start of a line of dialogue and replace it inside a sentence. In
+ranges and pairs write a short dash without spaces: "2019-2021", "Ankara-İzmir yolu". If the source uses "–" there throughout, leave it.
+
+**In the sentences you write.** The next rules are for your own wording. This skill is not a proofreader, so do not go through the author's
+sentences to correct them.
+- Do not open a sentence with a numeral if you can avoid it. It happens easily when an empty opening is cut: "14 kişiyiz." → "Ekipte 14
+  kişiyiz."
+- No apostrophe before a suffix on the name of an institution: "Türk Dil Kurumuna", not "Türk Dil Kurumu'na". Abbreviations and people do take
+  one: "TDK'ye", "Ayşe Hanım'a". TDK makes one exception: "Avrupa Birliği'ne".
+- No apostrophe before a plural or derivational suffix on a proper name, nor before what follows it: "Türkçenin", "Ankaralılar".
+- After a colon a full sentence starts with a capital and a plain list does not: "Sonuç belli: Satışlar arttı.", "Masada üç şey vardı: kalem,
+  defter, silgi."
 
 ## 7. The circumflex (â, î, û)
 
@@ -165,3 +179,4 @@ Many people leave it out where the meaning is clear, so follow the text:
 - **"niteliği taşır", "konumundadır", "ev sahipliği yapar".** Common in old Wikipedia articles too.
 - **Flawless spelling, "ayrıca", "bununla birlikte".** They show nothing on their own.
 - **"dönüm noktası", "kesintisiz", "kapsamlı".** One occurrence is chance.
+- **Curly quotes and apostrophes (“ ” ’).** They are the standard form in Turkish, so the scanner does not list them. Keep the form the text uses.

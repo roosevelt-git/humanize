@@ -142,13 +142,14 @@ ARTIFACTS = [
     (PLACEHOLDER, r"\[(?:Your|Insert|Describe|Link to|Buraya|İletişim|Telefon|E-posta|Unvan|Pozisyon|İsminiz)[^\]\n]*\](?!\()|\[[^\]\n]{0,40}\b(?:Names?|Date|Title|Email|Address|URL|Adı|Adınız|Soyadınız|Ad Soyad|[Tt]arih|Tutar|neden)\b[^\]\n]*\](?!\()|\b(?:INSERT|PASTE)_[A-Z_]+\w*|\b20\d\d-(?:XX|xx|\d\d-XX)|https?://(?:www\.)?example\.com/\w+"),
 ]
 
+CURLY = "Curly quote or apostrophe"
 EMOJI = r"[\U0001F300-\U0001FAFF\u2600-\u27BF]"
 FORMAT = [
     ("Bold-header list item", r"(?m)^\s*(?:[-*•]|\d+[.)])\s+(?:%s\s*)?\*\*[^*\n]+\*\*\s*[:.—–-]?|^\s*(?:[-*•]|\d+[.)])\s+\*\*[^*\n]+:\*\*" % EMOJI),
     ("Emoji opening a heading or item", r"(?m)^\s*(?:#+\s*|[-*•]\s+|\d+[.)]\s+)?%s" % EMOJI),
     ("Rule between sections (---)", r"(?m)^(?:---+|\*\*\*+|___+)\s*$"),
-    ("Curly quote or apostrophe", r"[“”‘’]"),
-    ("Dash (— or spaced –)", r"—| – "),
+    (CURLY, r"[“”‘’]"),
+    ("Dash (— or spaced –)", r"(?<=\S)(?:[ \t]*—|[ \t]+– )"),  # at the start of a line it opens dialogue
 ]
 
 
@@ -221,7 +222,8 @@ def scan(text, lang):
             hits = [h for h in hits if not is_name_list(h[1])]
         if hits:
             signs.append((name, strength, hits))
-    formatting = [(name, len(re.findall(pattern, prose))) for name, pattern in FORMAT]
+    formatting = [(name, len(re.findall(pattern, prose))) for name, pattern in FORMAT
+                  if not (name == CURLY and lang == "tr")]  # curly is the standard form in Turkish
     formatting.append(("Bold in text", len(re.findall(r"\*\*[^*\n]+\*\*", prose))))
     return signs, [(name, n) for name, n in formatting if n]
 

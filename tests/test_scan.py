@@ -46,6 +46,19 @@ class Patterns(unittest.TestCase):
                 self.assertIn("Inflated significance", names(text, "tr"))
         self.assertEqual("hala aşık", scan.fold("HÂLÂ ÂŞIK", "tr"))
 
+    def test_dialogue_dash_is_not_counted(self):
+        def dashes(text):
+            return dict(scan.scan(text, "tr")[1]).get("Dash (— or spaced –)", 0)
+        self.assertEqual(0, dashes("— Yabancı yok!\n— Kimsin?\n  — Ali…\n– Hangi Ali?\n  – Sen misin?"))
+        self.assertEqual(2, dashes("Sonuç — beklendiği gibi — iyiydi."))
+        self.assertEqual(2, dashes("Sonuç – beklendiği gibi – iyiydi. 2019–2021 arası sürdü."))
+        self.assertEqual(1, dashes("— Geldim—gördüm."))
+
+    def test_curly_quotes_are_standard_in_turkish(self):
+        text = "Atatürk’ün “Ne mutlu Türk’üm diyene!” sözü."
+        self.assertEqual([], scan.scan(text, "tr")[1])
+        self.assertEqual([("Curly quote or apostrophe", 4)], scan.scan(text, "en")[1])
+
     def test_name_list_is_not_a_triad(self):
         self.assertNotIn("Rule of three", names("It was built by Kepler, Galileo and Newton.", "en"))
         self.assertIn("Rule of three", names("It is fast, secure and scalable.", "en"))
