@@ -15,8 +15,9 @@ Linux, Türk Hava Yolları.
 3. Formulas and vocabulary
 4. Email, LinkedIn, marketing copy
 5. Translationese
-6. The circumflex (â, î, û)
-7. Things that look like signs and are not
+6. Punctuation
+7. The circumflex (â, î, û)
+8. Things that look like signs and are not
 
 ## 1. What the measurement showed
 
@@ -100,7 +101,7 @@ imperatives at the end. Say what the product does, who it is for and what it can
 
 ## 5. Translationese
 
-- Comma before "ve": "hızlı, güvenli, ve ucuz" → "hızlı, güvenli ve ucuz". (A comma that separates long clauses is not wrong.)
+- Comma before "ve": "hızlı, güvenli, ve ucuz" → "hızlı, güvenli ve ucuz". See section 6.
 - Percent and number format: "20%" → "%20", "3.5 milyon" → "3,5 milyon", "1,000" → "1.000". Leave code, version numbers and technical values.
 - Plural after a quantity: "birçok kullanıcılar" → "birçok kullanıcı".
 - Needless "bir": "başarılı bir şekilde" → "başarıyla", or nothing.
@@ -109,7 +110,36 @@ imperatives at the end. Say what the product does, who it is for and what it can
 - "Bir geliştirici olarak, …" as an opening is a translation of *as a developer*.
 - Capitalising Every Word in a heading is an established Turkish convention and not a sign by itself. Follow the source text.
 
-## 6. The circumflex (â, î, û)
+## 6. Punctuation
+
+The spelling rules here come from [TDK, Noktalama İşaretleri](https://tdk.gov.tr/icerik/yazim-kurallari/noktalama-isaretleri-aciklamalar/). Of
+these marks we measured only the semicolon (section 1). Commas and dashes are a matter of good Turkish here, not evidence about who wrote the
+text.
+
+**Semicolon.** The model texts had a median of 8 per 1000 words and the human ones 0, so do not add any. Keep it where TDK asks for it:
+between groups or sentences that already contain commas ("Pazartesi Ankara, İzmir; salı Bursa, Konya") and after the subject of a long list.
+Where it only joins two plain sentences, use a full stop, a comma or a conjunction: "Toplantı bitti; ekip dağıldı." → "Toplantı bitti, ekip
+dağıldı."
+
+**Comma.** Delete it where TDK does not want one:
+- before or after "ve", "veya", "yahut", and in pairs such as "hem … hem", "ne … ne";
+- after "da / de" used as a conjunction;
+- after -ınca, -dıkça, -madan and similar endings, unless several follow one another: "Toplantı bitince, ekip dağıldı." → "Toplantı bitince ekip
+  dağıldı.";
+- after the conditional -sa / -se: "Vaktin olursa, ara." → "Vaktin olursa ara."
+
+After a short opening ("Ayrıca,", "Bu süreçte,", "Bugün,") it is not required. Drop it if the sentence reads well without it, above all when
+every sentence opens that way. Keep the comma that prevents a misreading: after "bu", "şu", "o" as the subject ("Bu, kolay olmaz."), after a
+subject far from its verb, after "evet" and "hayır", around an aside, and between short sentences in a row.
+
+**Em dash (—).** In Turkish it opens a line of dialogue, and in plays it follows the speaker's name. Leave it there. TDK gives it no other use, so
+inside a sentence use commas, parentheses or a new sentence: "Sonuç — beklendiği gibi — iyiydi." → "Sonuç, beklendiği gibi, iyiydi." The
+advice in signs.md to keep a few dashes is for English.
+
+**En dash (–).** Inside a sentence treat it like the em dash. In ranges and pairs write a short dash without spaces: "2019-2021", "Ankara-İzmir
+yolu". If the source uses "–" there throughout, leave it.
+
+## 7. The circumflex (â, î, û)
 
 The rule is still in force ([TDK, Düzeltme İşareti](https://tdk.gov.tr/icerik/yazim-kurallari/duzeltme-isareti/)). It covers three cases:
 
@@ -128,7 +158,7 @@ Many people leave it out where the meaning is clear, so follow the text:
 - When you compare the two versions, check these words yourself. The scanner reports a changed circumflex only in names.
 - Having it or lacking it says nothing about who wrote the text. We have not measured it, and spell checkers change it too.
 
-## 7. Things that look like signs and are not
+## 8. Things that look like signs and are not
 
 - **"-maktadır / -mektedir".** Often taken for an AI habit, but it was more frequent in the human texts. It is the normal form of formal Turkish. Simplify it where the genre allows
   (blog, email) and leave it in an official report.

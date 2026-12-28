@@ -97,7 +97,8 @@ The same goes for a formula in new words. Readers recognise the *job* a sentence
 
 Make room for what human writing has and model output lacks: *is* and *has*, plain verbs (*wrote*, *used*, *died*), definite
 statements (*the first*, *the only*, *one of the best*), measured qualifiers (*very*, *perhaps*, *tends to*), sentences of different
-lengths, semicolons, parentheses and questions. Use them where the text supports them. Do not sprinkle them in.
+lengths, parentheses and questions, and in English semicolons (in Turkish the model texts had more of those, see turkish.md). Use them
+where the text supports them. Do not sprinkle them in.
 
 ## Example
 

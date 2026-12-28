@@ -67,6 +67,11 @@ class Structure(unittest.TestCase):
     def test_short_text_has_no_structure(self):
         self.assertIsNone(scan.structure("One sentence here. And another one."))
 
+    def test_semicolon_density(self):
+        text = "Ekip hazırdı; ürün de hazırdı. Toplantı sabah başladı. " * 12
+        self.assertAlmostEqual(1000 / 8, scan.structure(text)["semicolons"])
+        self.assertEqual(0, scan.structure(text.replace(";", ","))["semicolons"])
+
     def test_language(self):
         self.assertEqual("en", scan.detect_language(AI_EN))
         self.assertEqual("tr", scan.detect_language(AI_TR))
@@ -138,6 +143,11 @@ class CommandLine(unittest.TestCase):
 
     def test_short_text_warns_about_rhythm(self):
         self.assertIn("ignore the rhythm figures", self.run_scan("-", stdin="We moved the server. It went well. " * 5).stdout)
+
+    def test_turkish_medians_include_semicolons(self):
+        out = self.run_scan("-", "--lang", "tr", stdin="Ekip hazırdı; ürün de hazırdı. Toplantı sabah başladı. " * 12).stdout
+        self.assertIn("semicolons 125", out)
+        self.assertIn("human 0.45 / 14% / 1.6 / 37 / 4 / 0, model 0.35 / 0% / 0.5 / 0 / 0 / 8", out)
 
     def test_errors(self):
         self.assertIn("The text is empty.", self.run_scan("-").stderr)

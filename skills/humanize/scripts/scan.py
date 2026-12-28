@@ -252,7 +252,8 @@ def structure(text):
             "long": 100 * sum(n >= 25 for n in lengths) / len(lengths),
             "paragraph_sd": statistics.pstdev([len(ls) for ls, _ in paragraphs]) if len(paragraphs) > 2 else None,
             "numbers": 1000 * len(re.findall(r"\d[\d.,]*", prose)) / words,
-            "parentheses": 1000 * prose.count("(") / words, "sentences": len(lengths)}
+            "parentheses": 1000 * prose.count("(") / words,
+            "semicolons": 1000 * prose.count(";") / words, "sentences": len(lengths)}
 
 
 NUMBER_WORDS = r"\b(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüzde|bin|binlerce|milyon|milyar|yarısı|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds?|thousands?|millions?|billions?|half)\b"
@@ -332,11 +333,12 @@ def main():
     if s := structure(text):
         spread = "-" if s["paragraph_sd"] is None else f"{s['paragraph_sd']:.1f}"
         print(f"Structure: sentence length sd/mean {s['variation']:.2f}, sentences of 25+ words {s['long']:.0f}%, "
-              f"sd of sentences per paragraph {spread}, per 1000 words: numbers {s['numbers']:.0f}, parentheses {s['parentheses']:.0f}")
+              f"sd of sentences per paragraph {spread}, per 1000 words: numbers {s['numbers']:.0f}, "
+              f"parentheses {s['parentheses']:.0f}, semicolons {s['semicolons']:.0f}")
         if s["sentences"] < 20:
             print("  Fewer than 20 sentences: ignore the rhythm figures, human passages this short are often just as even.")
         elif lang == "tr":
-            print("  (Turkish medians: human 0.45 / 14% / 1.6 / 37 / 4, model 0.35 / 0% / 0.5 / 0 / 0; ranges overlap, genre matters)")
+            print("  (Turkish medians: human 0.45 / 14% / 1.6 / 37 / 4 / 0, model 0.35 / 0% / 0.5 / 0 / 0 / 8; ranges overlap, genre matters)")
     for strength in (CERTAIN, STRONG, WEAK):
         for name, s, hits in signs:
             if s != strength:
