@@ -1,0 +1,10 @@
+{
+  "name": "humanize",
+  "version": "1.0.0",
+  "description": "Finds the signs of AI writing in English and Turkish text and rewrites it so it reads like a person wrote it, without losing or inventing facts.",
+  "author": { "name": "roosevelt-git", "url": "https://github.com/roosevelt-git" },
+  "homepage": "https://github.com/roosevelt-git/humanize",
+  "repository": "https://github.com/roosevelt-git/humanize",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "keywords": ["writing", "editing", "ai-writing", "humanize", "turkish"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "humanize",
+  "owner": { "name": "roosevelt-git", "url": "https://github.com/roosevelt-git" },
+  "metadata": { "description": "The humanize skill: remove the signs of AI writing from English and Turkish text." },
+  "plugins": [
+    {
+      "name": "humanize",
+      "source": "./",
+      "description": "Finds the signs of AI writing in English and Turkish text and rewrites it, without losing or inventing facts."
+    }
+  ]
+}
