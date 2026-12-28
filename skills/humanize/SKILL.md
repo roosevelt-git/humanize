@@ -42,7 +42,9 @@ directly. If there is nothing, delete the sentence.
 - **Keep the force of a request.** "It is of great importance that staff contact the help desk" is an instruction. Write "staff
   need to contact the help desk", not a polite suggestion.
 - **Report doubtful facts, do not fix them.** Leave the statement as it is and say why you doubt it when you deliver.
-- **Leave good sentences alone.**
+- **Leave good sentences alone.** If the scan is clean and the text already reads as if a person wrote it, say so and correct only
+  spelling, punctuation and run-on sentences. Keep the author's words. A synonym ("noticed" → "saw", "gözlemledik" → "gördük") does not make
+  the text better, only less theirs.
 
 ## Steps
 
@@ -116,7 +118,9 @@ reduced delivery delays in the first month, underscoring the value of our platfo
 If the text was pasted into the chat, reply in this order:
 
 1. The rewritten text, ready to copy, with no chat before or after it.
-2. **Changes:** at most five short items. Give decisions ("cut two unsourced claims"), not a word list.
+2. **Changes:** at most five short items. Give decisions ("cut two unsourced claims"), not a word list. Put first any change to who, what or
+   how much a sentence covers, even if it is one word ("all branches" → "the branches"). Undo it if you cannot justify it, and do not write
+   "nothing was lost" without checking for such changes.
 3. **Missing information:** only if there is any. Concrete facts that would strengthen the text and that you cannot know, and any
    placeholders you found.
 
