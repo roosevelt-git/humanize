@@ -27,6 +27,12 @@ class Patterns(unittest.TestCase):
         self.assertLessEqual({"Inflated significance", "Importance label (says it matters, not why)", "Negative parallelism",
                               "Vague attribution"}, names(AI_TR, "tr"))
 
+    def test_announcement_formulas(self):
+        self.assertIn("Announcement formula", names("I am thrilled to share that I got the job. On to the next chapter!", "en"))
+        self.assertIn("Announcement formula", names("Yeni görevimi heyecanla paylaşmak istiyorum. Bu yolculukta yanımda olanlara teşekkürler.", "tr"))
+        self.assertEqual([], scan.scan("The journey to Leeds takes two hours. Read the next chapter by Monday.", "en")[0])
+        self.assertEqual([], scan.scan("Leeds yolculuğu iki saat sürüyor.", "tr")[0])
+
     def test_plain_text_is_clean(self):
         for lang, text in (("en", "We moved the server on 4 May. It was down for two hours, and nobody noticed."),
                            ("tr", "Sunucuyu 4 Mayıs'ta taşıdık. İki saat kapalı kaldı, kimse fark etmedi.")):
@@ -66,6 +72,7 @@ class Patterns(unittest.TestCase):
         text = "See :contentReference[oaicite:3]{index=3} and https://a.org/x?utm_source=chatgpt.com. Ask [Contact Name] by [tarih]."
         self.assertLessEqual({"ChatGPT artifact", "Chatbot tracking parameter", "Unfilled placeholder"}, names(text, "en"))
         self.assertEqual([], scan.scan("See [the title page](https://a.org/x) and items[0].", "en")[0])
+        self.assertIn("Unfilled placeholder", names("Başvurunuzu [Birim] inceleyecek.", "tr"))
 
     def test_code_and_links_are_ignored_and_lines_stay_right(self):
         text = "Fine.\n\n```\na testament to code\n```\n\nIt is a testament to nothing. See https://a.org/robust and `crucial`.\n"
@@ -87,6 +94,10 @@ class Structure(unittest.TestCase):
     def test_language(self):
         self.assertEqual("en", scan.detect_language(AI_EN))
         self.assertEqual("tr", scan.detect_language(AI_TR))
+        for lang, text in (("tr", "Dükkanın karı geçen yıl %8 arttı, borç hala kapanmadı."), ("tr", "Bugün çok gururluyum! 8 ayda 41 mağaza açtık."),
+                           ("en", "Selin Kaya moved to Eskişehir and İzmir."), ("en", "Release notes: exports take 4 seconds.")):
+            with self.subTest(text=text):
+                self.assertEqual(lang, scan.detect_language(text))
 
 
 class Compare(unittest.TestCase):
@@ -113,6 +124,14 @@ class Compare(unittest.TestCase):
                 ("See https://a.org/x and https://a.org/xy.", "See https://a.org/xy.", "  LOST  link: https://a.org/x")):
             with self.subTest(old=old, new=new):
                 self.assertEqual([line], scan.compare(old, new))
+
+    def test_removed_debris_is_not_a_lost_number(self):
+        self.assertEqual([], scan.compare("Usage fell to 187 :contentReference[oaicite:2]{index=2}. It rose later [cite: 4, 5].",
+                                          "Usage fell to 187. It rose later."))
+        self.assertEqual(["  LOST  number: 2"], scan.compare("It took 2 days :contentReference[oaicite:2]{index=2}.", "It took days."))
+
+    def test_changing_a_dash_in_a_range_is_not_a_difference(self):
+        self.assertEqual([], scan.compare("The London–Bristol line closed in 1998–2004.", "The London-Bristol line closed in 1998-2004."))
 
     def test_name_with_a_circumflex(self):
         self.assertEqual(["  LOST  name: Âşık"], scan.compare("Kitapta Âşık Veysel var.", "Kitapta Veysel var."))
@@ -152,6 +171,15 @@ class CommandLine(unittest.TestCase):
             new.write_text("Dear [Client Name], the bridge is a local symbol.", encoding="utf-8")
             r = self.run_scan(str(new), "--before", str(old))
         self.assertRegex(r.stdout, r"signs [4-9] → 0, placeholders 1 → 1")
+
+    def test_both_versions_are_scanned_in_one_language(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = pathlib.Path(d, "old.md"), pathlib.Path(d, "new.md")
+            old.write_text(AI_TR, encoding="utf-8")
+            new.write_text("Selin 41 kitap okudu.", encoding="utf-8")
+            r = self.run_scan(str(new), "--before", str(old))
+        self.assertIn("Language: tr", r.stdout)
+        self.assertRegex(r.stdout, r"certain\+strong signs [3-9] → 0")
 
     def test_short_text_warns_about_rhythm(self):
         self.assertIn("ignore the rhythm figures", self.run_scan("-", stdin="We moved the server. It went well. " * 5).stdout)

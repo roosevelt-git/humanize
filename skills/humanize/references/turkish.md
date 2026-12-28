@@ -97,7 +97,7 @@ which is fine. Empathy without content ("etkilerin farkındayız") goes, unless 
 thing that really happened to the author beats all of it, but it has to come from the author.
 
 **Marketing copy.** Opening with a problem ("Düşünceleriniz dağılıyor mu?"), "tam da bu sorun için tasarlandı", "gerisini biz halledelim", three
-imperatives at the end. Say what the product does, who it is for and what it cannot do.
+imperatives at the end. Say what the product does, who it is for and what it cannot do. If the text ends with a call to action, keep one.
 
 ## 5. Translationese
 
@@ -144,8 +144,8 @@ subject far from its verb, after "evet" and "hayır", around an aside, and betwe
 
 When you review a text, a dash that opens a line of dialogue or stands in a range is normal Turkish and not a sign.
 
-**In the sentences you write.** The next rules are for your own wording. This skill is not a proofreader, so do not go through the author's
-sentences to correct them.
+**In the sentences you write.** The rules above apply to the whole text, and plain spelling mistakes are corrected everywhere. The next four
+rules are only for your own wording. In the author's sentences leave these as they are.
 - Do not open a sentence with a numeral if you can avoid it. It happens easily when an empty opening is cut: "14 kişiyiz." → "Ekipte 14
   kişiyiz."
 - No apostrophe before a suffix on the name of an institution: "Türk Dil Kurumuna", not "Türk Dil Kurumu'na". Abbreviations and people do take

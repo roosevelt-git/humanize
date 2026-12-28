@@ -114,7 +114,7 @@ use a pronoun. Schools in Italy, among others, teach pupils to avoid repetition,
 - Closings that repeat the text: *In summary, In conclusion, Overall.*
 
 → Delete chat and instructions. Do not fill placeholders: leave them and report them, or delete them with their sentence if it is empty
-anyway. Do not touch real templates (contracts, forms).
+anyway. In a real template keep the placeholders, and leave the wording of contracts and official forms alone.
 
 ## 6. Technical debris
 

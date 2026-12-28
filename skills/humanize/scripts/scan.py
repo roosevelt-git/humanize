@@ -76,6 +76,9 @@ EN = [
         r"\bi hope this (message|email|letter) finds you\b", r"\bi am writing to\b", r"\bthank you for your time and consideration\b",
         r"\bi understand (your concerns?|the importance)\b", r"\bany inconvenience\b", r"\bi(('m| am)|('d| would) be) happy to\b",
         r"\brespectfully (request|contest|submit)\b", r"\b(moving|going) forward, i\b"]),
+    ("Announcement formula", STRONG, [
+        r"\b(thrilled|excited|delighted|humbled|honou?red|pleased|proud) to (share|announce)\b", r"\b(on|here('s| is)) to (the|my|our) next chapter\b",
+        r"\b(the|this|my|our) journey (began|started|taught|has (been|taught))\b", r"\bhad the privilege of\b"]),
     ("Change-summary formula", STRONG, [
         r"\bwhile (preserving|retaining|maintaining)\b", r"\bimproved? (clarity|readability|flow)\b", r"\bper reviewer feedback\b"]),
 ]
@@ -104,7 +107,7 @@ TR = [
         r"\bkamuya açık (kaynak|bilgi)"]),
     ("AI vocabulary", STRONG, [
         r"\bkapsamlı\b", r"\bderinlemesine\b", r"\bbütüncül\b", r"\byenilikçi\b", r"\btitizlikle\b", r"\bsorunsuz(ca)?\b", r"\bdinamik\b",
-        r"\bçığır aç", r"\bışık tut", r"\bharmanla", r"\bekosistem", r"\byolculuğ", r"\boptimize\b", r"\bkesintisiz\b", r"\bkusursuz\b",
+        r"\bçığır aç", r"\bışık tut", r"\bharmanla", r"\bekosistem", r"\boptimize\b", r"\bkesintisiz\b", r"\bkusursuz\b",
         r"\bsürdürülebilir (bir )?(başarı|büyüme|gelecek|kalkınma)", r"\bfarkındalı(k|ğ)\w* (artır|oluştur|yarat)", r"\bbir adım öteye", r"\bpotansiyelini\b",
         r"\bdeneyim(i|ini|ler)? (sun|yaşat|sağla)", r"\bzengin (bir )?(kültür|tarih|içerik|miras)", r"\bbenzersiz\b", r"\betkileyici\b"]),
     ("Ornate predicate instead of -dır/var", STRONG, [
@@ -127,6 +130,7 @@ TR = [
     ("Letter formula", STRONG, [
         r"\bumarım (bu (mesaj|e-?posta)|iyisinizdir|her şey yolunda)", r"\bmemnuniyet duyar", r"\bendişe(leri)?nizi anlıyor", r"\bdeğerli (zaman|vakt|iş ?birli|anlayış)",
         r"\banlayışınız (ve|için)", r"\bverdiğimiz rahatsızlık", r"\bbilgilendirmek (amacıyla|istiyor|isterim|isteriz)", r"\bbilgilerinize sunar"]),
+    ("Announcement formula", STRONG, [r"\bheyecanla (paylaş|duyur)", r"\b(mutluluk|gurur) duyuyor", r"\bbu yolculu[kğ]"]),
     ("Translationese", WEAK, [r", ve\b", r"\b\d+([.,]\d+)?%", r"\b(birçok|pek çok|birkaç) \w+(lar|ler)\b"]),
 ]
 
@@ -139,10 +143,12 @@ ARTIFACTS = [
     ("Writing-block artifact", r":::\s*\w+\{[^}\n]*\}"),
     ("Chatbot tracking parameter", r"utm_source=(?:chatgpt\.com|openai|copilot\.com)|referrer=grok\.com"),
     ("Model refers to itself", r"(?i)\bas an? (?:ai|large) language model\b|\bas of my last (?:knowledge|training) update\b|bir yapay zek[aâ] (?:dil )?modeli olarak|son bilgi güncelleme"),
-    (PLACEHOLDER, r"\[(?:Your|Insert|Describe|Link to|Buraya|İletişim|Telefon|E-posta|Unvan|Pozisyon|İsminiz)[^\]\n]*\](?!\()|\[[^\]\n]{0,40}\b(?:Names?|Date|Title|Email|Address|URL|Adı|Adınız|Soyadınız|Ad Soyad|[Tt]arih|Tutar|neden)\b[^\]\n]*\](?!\()|\b(?:INSERT|PASTE)_[A-Z_]+\w*|\b20\d\d-(?:XX|xx|\d\d-XX)|https?://(?:www\.)?example\.com/\w+"),
+    (PLACEHOLDER, r"\[(?:Your|Insert|Describe|Link to|Company|Department|Buraya|Birim|Şirket|Kurum|Departman|İletişim|Telefon|E-posta|Unvan|Pozisyon|İsminiz)[^\]\n]*\](?!\()|\[[^\]\n]{0,40}\b(?:Names?|Date|Title|Email|Address|URL|Adı|Adınız|Soyadınız|Ad Soyad|[Tt]arih|Tutar|neden)\b[^\]\n]*\](?!\()|\b(?:INSERT|PASTE)_[A-Z_]+\w*|\b20\d\d-(?:XX|xx|\d\d-XX)|https?://(?:www\.)?example\.com/\w+"),
 ]
 
 CURLY = "Curly quote or apostrophe"
+# Whole citation markers, so that the digits inside them do not count as facts.
+DEBRIS = r":?contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\[cite: ?\d[\d, ]*\]|\bturn\d+(?:search|view|news|file)\d+|【\d+†[^】]*】|\[(?:attached_file|web):\d+\]"
 EMOJI = r"[\U0001F300-\U0001FAFF\u2600-\u27BF]"
 FORMAT = [
     ("Bold-header list item", r"(?m)^\s*(?:[-*•]|\d+[.)])\s+(?:%s\s*)?\*\*[^*\n]+\*\*\s*[:.—–-]?|^\s*(?:[-*•]|\d+[.)])\s+\*\*[^*\n]+:\*\*" % EMOJI),
@@ -183,9 +189,11 @@ def drop_inner_dots(text):
 
 
 def detect_language(text):
-    words = Counter(re.findall(r"\w+", text.lower()))
-    tr = sum(words[w] for w in ("ve", "bir", "bu", "için", "ile", "olarak", "da", "de"))
-    en = sum(words[w] for w in ("the", "and", "of", "to", "is", "in", "for", "that"))
+    """Common words decide; in short texts, which may have none, words with Turkish letters count as well."""
+    words = Counter(re.findall(r"\w+", mask(text).replace("İ", "i").lower()))
+    tr = sum(words[w] for w in ("ve", "bir", "bu", "için", "ile", "olarak", "da", "de", "daha", "ama", "var"))
+    tr += sum(n for w, n in words.items() if re.search("[çğıöşü]", w)) / 2
+    en = sum(words[w] for w in ("the", "and", "of", "to", "is", "in", "for", "that", "a", "an", "was", "are", "it", "with", "you", "we", "i"))
     return "tr" if tr > en else "en"
 
 
@@ -265,6 +273,7 @@ def facts(text):
     """The parts a rewrite must not lose or invent."""
     text = re.sub(r"[?&](?:utm_\w+|referrer)=[^&\s)>\]\"]*", "", text)  # dropping a tracking parameter is not a loss
     text = re.sub(dict(ARTIFACTS)[PLACEHOLDER], " ", text)
+    text = re.sub(DEBRIS, " ", text)  # the number inside a citation marker is not a fact
     found = {"link": {link.rstrip(".,;:!?'`*’”") for link in re.findall(r"https?://[^\s)>\]\"]+", text)}}
     text = re.sub(r"https?://\S+", " ", text)
     found["number"] = {n.rstrip(".,:/") for n in re.findall(r"\d[\d.,:/]*", text)}
@@ -283,6 +292,7 @@ def occurs(value, text):
 
 
 def compare(old, new):
+    old, new = old.replace("–", "-"), new.replace("–", "-")
     before, after = facts(old), facts(new)
     lines = []
     for kind in before:
@@ -319,7 +329,8 @@ def main():
     text = read(a.file)
     if not text.strip():
         sys.exit("The text is empty.")
-    lang = detect_language(text) if a.lang == "auto" else a.lang
+    old = read(a.before) if a.before else ""
+    lang = detect_language(old + "\n" + text) if a.lang == "auto" else a.lang
     signs, formatting = scan(text, lang)
     m = measure(text)
     count = {s: sum(len(hits) for _, strength, hits in signs if strength == s) for s in (CERTAIN, STRONG, WEAK)}
@@ -355,8 +366,6 @@ def main():
     if formatting:
         print("\nFormatting: " + "; ".join(f"{name}: {n}" for name, n in formatting))
     if a.before:
-        old = read(a.before)
-
         def tally(found):
             """Certain and strong signs; placeholders apart, because a template is supposed to have them."""
             blanks = sum(len(hits) for name, _, hits in found if name == PLACEHOLDER)

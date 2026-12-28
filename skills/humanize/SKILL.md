@@ -34,7 +34,8 @@ directly. If there is nothing, delete the sentence.
   ("powerful, flexible, lightweight") are evaluation, unless the text backs them with a fact. If the whole text is generalities, style will
   not save it: shorten it and say which concrete information is missing.
 - **Keep the author's voice.** Do not change the level of formality, the form of address or the terminology. If the user gives a
-  sample of their own writing, take sentence length, word choice and punctuation from it.
+  sample of their own writing, take sentence length, word choice and punctuation from it. In a chat message lower case and spoken forms
+  ("idk", "bakıcam") are voice, not mistakes.
 - **Do not fake humanity.** No deliberate typos, slang, "honestly", "let's be real", invented anecdotes or forced jokes. They are
   one more artificial layer.
 - **No em dashes and no en dashes.** The result contains neither "—" nor "–", in any language, even if the original or the author's sample
@@ -44,10 +45,12 @@ directly. If there is nothing, delete the sentence.
 - **Do not overcorrect.** Lists of three and "additionally" are not banned. People use them; the problem is density. A
   text reduced to full stops, commas and equally short sentences is a sign of newer models.
 - **Keep the force of a request.** "It is of great importance that staff contact the help desk" is an instruction. Write "staff
-  need to contact the help desk", not a polite suggestion.
+  need to contact the help desk", not a polite suggestion. Do not strengthen one either: "your participation is critical" does not say
+  that attending is compulsory. Delete it or ask, but do not write "you must attend".
 - **Report doubtful facts, do not fix them.** Leave the statement as it is and say why you doubt it when you deliver.
 - **Leave good sentences alone.** If the scan is clean and the text already reads as if a person wrote it, say so and correct only
-  spelling, punctuation and run-on sentences. Keep the author's words. A synonym ("noticed" → "saw", "gözlemledik" → "gördük") does not make
+  spelling, punctuation, run-on sentences and plain slips such as a missing word. If a slip can be repaired in more than one way, leave it
+  and ask. Keep the author's words. A synonym ("noticed" → "saw", "gözlemledik" → "gördük") does not make
   the text better, only less theirs.
 
 ## Steps
@@ -59,6 +62,7 @@ directly. If there is nothing, delete the sentence.
 2. **Get to know the text.** Language, genre, reader, purpose. Ask the user only if the answer would really change the result.
 3. **Back up and scan.** First copy the original to a temporary folder; step 5 needs it. Then run the script in this skill's folder:
    `python3 <skill folder>/scripts/scan.py text.md`
+   If its first line names the wrong language, add `--lang tr` or `--lang en`.
    The script finds patterns and cannot see meaning. Treat its list as hints and read the text yourself. For English read
    [references/signs.md](references/signs.md), for Turkish read [references/turkish.md](references/turkish.md). Review mode needs no
    backup, but also read sections 9-11 of signs.md. "Strong" in the output means the pattern is rare in human text; a single
@@ -92,7 +96,7 @@ directly. If there is nothing, delete the sentence.
 | Flat rhythm | every sentence 10-15 words, every paragraph 3-4 sentences, examples in every sentence | Join connected thoughts, cut examples to one |
 | AI vocabulary | *crucial*, *robust*, *seamless*, "kapsamlı", "bütüncül" | Delete, or write the concrete version |
 | Formatting | **Bold header:** on every item, emoji, `---`, Title Case Headings | Plain paragraphs, simple lists where needed |
-| Leftovers | *I hope this helps*, `[Your Name]`, `utm_source=chatgpt.com`, `oaicite` | Delete chatter and technical debris. Do not fill placeholders: leave them and report them, or delete them with their sentence if that sentence is empty anyway. In a template they belong |
+| Leftovers | *I hope this helps*, `[Your Name]`, `utm_source=chatgpt.com`, `oaicite` | Delete chatter and technical debris. Do not fill placeholders: leave them and report them, or delete them with their sentence if that sentence is empty anyway. In a template they belong, and only the sentences around them are edited |
 
 Current models use fewer pet words but kept the structure. A text with a clean word list can still feel generated, so look at the
 "Structure" line of the scan and check whether the text contains any numbers, names or events. Rhythm is weak evidence: the ranges for
@@ -121,15 +125,16 @@ reduced delivery delays in the first month, underscoring the value of our platfo
 
 If the text was pasted into the chat, reply in this order:
 
-1. The rewritten text, ready to copy, with no chat before or after it.
+1. The rewritten text, ready to copy, with no chat before or after it. If nothing needed changing, say that instead of repeating the text.
 2. **Changes:** at most five short items. Give decisions ("cut two unsourced claims"), not a word list. Put first any change to who, what or
    how much a sentence covers, even if it is one word ("all branches" → "the branches"). Undo it if you cannot justify it, and do not write
    "nothing was lost" without checking for such changes.
-3. **Missing information:** only if there is any. Concrete facts that would strengthen the text and that you cannot know, and any
+3. **To check:** only if there is any. Doubtful facts, contradictions and claims whose source you do not know.
+4. **Missing information:** only if there is any. Concrete facts that would strengthen the text and that you cannot know, and any
    placeholders you found.
 
 If the text is in a file, edit the file in place and keep the original in a temporary folder, or where the user asks. In the chat give
-the path of the original, then items 2 and 3 only. Write your notes in the user's language and leave the text in its own.
+the path of the original, then items 2 to 4 only. Write your notes in the user's language and leave the text in its own.
 
 ## Review mode
 
