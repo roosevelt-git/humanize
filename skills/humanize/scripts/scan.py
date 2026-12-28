@@ -149,7 +149,7 @@ FORMAT = [
     ("Emoji opening a heading or item", r"(?m)^\s*(?:#+\s*|[-*•]\s+|\d+[.)]\s+)?%s" % EMOJI),
     ("Rule between sections (---)", r"(?m)^(?:---+|\*\*\*+|___+)\s*$"),
     (CURLY, r"[“”‘’]"),
-    ("Dash (— or spaced –)", r"(?<=\S)(?:[ \t]*—|[ \t]+– )"),  # at the start of a line it opens dialogue
+    ("Dash (— or –)", r"[—–]"),
 ]
 
 

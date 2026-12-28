@@ -21,16 +21,16 @@ Linux, Türk Hava Yolları.
 
 ## 1. What the measurement showed
 
-| | Human, median (10th–90th percentile) | Model, median (lowest–highest) |
+| | Human, median (10th-90th percentile) | Model, median (lowest-highest) |
 |---|---|---|
 | Passages with at least one "…önemlidir / kritiktir / şarttır." | 6% | 71% |
-| Sentences of 25 words or more | 14% (0–28) | 0% (0–6) |
-| Numbers per 1000 words | 37 (7–81) | 0 (0–15) |
-| Parentheses per 1000 words | 4 (0–17) | 0 (0–0) |
-| Semicolons per 1000 words | 0 (0–8) | 8 (4–18) |
-| Sd of sentences per paragraph | 1.6 (0.8–3.7) | 0.5 (0.4–0.8) |
-| Sentence length, sd / mean | 0.45 (0.33–0.62) | 0.35 (0.23–0.50) |
-| "-maktadır / -mektedir" per 1000 words | 5 (0–19) | 0 (0–4) |
+| Sentences of 25 words or more | 14% (0-28) | 0% (0-6) |
+| Numbers per 1000 words | 37 (7-81) | 0 (0-15) |
+| Parentheses per 1000 words | 4 (0-17) | 0 (0-0) |
+| Semicolons per 1000 words | 0 (0-8) | 8 (4-18) |
+| Sd of sentences per paragraph | 1.6 (0.8-3.7) | 0.5 (0.4-0.8) |
+| Sentence length, sd / mean | 0.45 (0.33-0.62) | 0.35 (0.23-0.50) |
+| "-maktadır / -mektedir" per 1000 words | 5 (0-19) | 0 (0-4) |
 
 The importance label separates the two best. Sentence rhythm is weak by itself: the ranges overlap, and among human passages of 20 sentences
 about one in five is as even as the average model text. With fewer than 20 sentences ignore it. Numbers and parentheses depend on genre, and
@@ -57,7 +57,7 @@ görülür. Oysa…", "yalnızca bir tat değil, kültürel bir değerdir". Say 
 **Raining examples.** Every generalisation comes with three or four examples: "Müşteri bilgileri, finansal veriler ve kaynak kodları gibi kritik
 varlıklar". Keep the example the reader needs. If the whole list is needed keep it, but not in one sentence after another.
 
-**Even rhythm.** (Weak alone, see section 1.) All sentences run 10–15 words and all paragraphs 3–4 sentences. Join two connected thoughts in one long sentence, or give a
+**Even rhythm.** (Weak alone, see section 1.) All sentences run 10-15 words and all paragraphs 3-4 sentences. Join two connected thoughts in one long sentence, or give a
 result in a short one. Do it where the meaning asks for it, not at random.
 
 **No specifics.** There is no number, name, date, place, product or event. "Yıllık yağış oldukça düşüktür", "çok sayıda ziyaretçi ağırlar". Use the
@@ -136,12 +136,13 @@ After a short opening ("Ayrıca,", "Bu süreçte,", "Bugün,") it is not require
 every sentence opens that way. Keep the comma that prevents a misreading: after "bu", "şu", "o" as the subject ("Bu, kolay olmaz."), after a
 subject far from its verb, after "evet" and "hayır", around an aside, and between short sentences in a row.
 
-**Em dash (—).** In Turkish it opens a line of dialogue, and in plays it follows the speaker's name. Leave it there. TDK gives it no other use, so
-inside a sentence use commas, parentheses or a new sentence: "Sonuç — beklendiği gibi — iyiydi." → "Sonuç, beklendiği gibi, iyiydi." TDK
-also allows short dashes that touch the aside: "Sonuç -beklendiği gibi- iyiydi." The advice in signs.md to keep a few dashes is for English.
+**Em dash (—) and en dash (–).** Use neither, as SKILL.md says.
+- Inside a sentence use commas, parentheses or a new sentence: "Sonuç — beklendiği gibi — iyiydi." → "Sonuç, beklendiği gibi, iyiydi." TDK
+  also allows hyphens that touch the aside: "Sonuç -beklendiği gibi- iyiydi."
+- In ranges and pairs use a hyphen without spaces: "2019-2021", "Ankara-İzmir yolu".
+- Put dialogue in quotation marks: "— Kimsin?" → "“Kimsin?”". TDK wants no dash when the speech is in quotation marks.
 
-**En dash (–).** Treat it like the em dash: leave it at the start of a line of dialogue and replace it inside a sentence. In
-ranges and pairs write a short dash without spaces: "2019-2021", "Ankara-İzmir yolu". If the source uses "–" there throughout, leave it.
+When you review a text, a dash that opens a line of dialogue or stands in a range is normal Turkish and not a sign.
 
 **In the sentences you write.** The next rules are for your own wording. This skill is not a proofreader, so do not go through the author's
 sentences to correct them.

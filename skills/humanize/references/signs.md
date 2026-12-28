@@ -102,8 +102,8 @@ use a pronoun. Schools in Italy, among others, teach pupils to avoid repetition,
 - Two- or three-row tables that could be a sentence.
 - Curly quotes and apostrophes (ChatGPT, DeepSeek). Word, macOS and iOS make them too, so they prove nothing alone.
 - Em dashes (2022 to September 2026), spaced and used for sales-style emphasis. In July 2026 Claude was the only model that used them more
-  than professional writers. Their complete absence is a sign of newer models. → In a long text reduce them, do not remove them all. In a
-  short text zero is fine. Keep the punctuation varied.
+  than professional writers. Their complete absence is a sign of newer models. → Replace all of them, and en dashes too (see
+  SKILL.md). Do it with varied punctuation, not only with full stops and commas.
 
 ## 5. Text written for the user, not the reader
 

@@ -46,13 +46,12 @@ class Patterns(unittest.TestCase):
                 self.assertIn("Inflated significance", names(text, "tr"))
         self.assertEqual("hala aşık", scan.fold("HÂLÂ ÂŞIK", "tr"))
 
-    def test_dialogue_dash_is_not_counted(self):
-        def dashes(text):
-            return dict(scan.scan(text, "tr")[1]).get("Dash (— or spaced –)", 0)
-        self.assertEqual(0, dashes("— Yabancı yok!\n— Kimsin?\n  — Ali…\n– Hangi Ali?\n  – Sen misin?"))
-        self.assertEqual(2, dashes("Sonuç — beklendiği gibi — iyiydi."))
-        self.assertEqual(2, dashes("Sonuç – beklendiği gibi – iyiydi. 2019–2021 arası sürdü."))
-        self.assertEqual(1, dashes("— Geldim—gördüm."))
+    def test_every_dash_is_counted(self):
+        for text, n in (("— Kimsin?\n– Ali.", 2), ("Sonuç — beklendiği gibi — iyiydi. 2019–2021 arası sürdü.", 3),
+                        ("Sonuç -beklendiği gibi- iyiydi. 2019-2021 arası sürdü.", 0), ("See `a — b` and https://a.org/x–y now.", 0)):
+            for lang in ("en", "tr"):
+                with self.subTest(text=text, lang=lang):
+                    self.assertEqual(n, dict(scan.scan(text, lang)[1]).get("Dash (— or –)", 0))
 
     def test_curly_quotes_are_standard_in_turkish(self):
         text = "Atatürk’ün “Ne mutlu Türk’üm diyene!” sözü."

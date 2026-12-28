@@ -37,7 +37,11 @@ directly. If there is nothing, delete the sentence.
   sample of their own writing, take sentence length, word choice and punctuation from it.
 - **Do not fake humanity.** No deliberate typos, slang, "honestly", "let's be real", invented anecdotes or forced jokes. They are
   one more artificial layer.
-- **Do not overcorrect.** Dashes, lists of three and "additionally" are not banned. People use them; the problem is density. A
+- **No em dashes and no en dashes.** The result contains neither "—" nor "–", in any language, even if the original or the author's sample
+  has them. Inside a sentence use a comma, parentheses, a colon or a new sentence. In ranges use a hyphen ("2019-2021"). Put dialogue in
+  quotation marks. In a quotation replace the dash too, keep every word, and say so under "Changes". Only code and links keep theirs,
+  because a change would break them. The scan lists what is left under "Formatting".
+- **Do not overcorrect.** Lists of three and "additionally" are not banned. People use them; the problem is density. A
   text reduced to full stops, commas and equally short sentences is a sign of newer models.
 - **Keep the force of a request.** "It is of great importance that staff contact the help desk" is an instruction. Write "staff
   need to contact the help desk", not a polite suggestion.
@@ -57,7 +61,7 @@ directly. If there is nothing, delete the sentence.
    `python3 <skill folder>/scripts/scan.py text.md`
    The script finds patterns and cannot see meaning. Treat its list as hints and read the text yourself. For English read
    [references/signs.md](references/signs.md), for Turkish read [references/turkish.md](references/turkish.md). Review mode needs no
-   backup, but also read sections 9–11 of signs.md. "Strong" in the output means the pattern is rare in human text; a single
+   backup, but also read sections 9-11 of signs.md. "Strong" in the output means the pattern is rare in human text; a single
    match can still be chance. For other languages the script only finds chatbot artifacts and formatting reliably, so rely on
    your own reading.
 4. **Rewrite**, in this order: content (empty and inflated sentences), then language, then formatting. Work on whole paragraphs
@@ -85,7 +89,7 @@ directly. If there is nothing, delete the sentence.
 | Negative parallelism | *it's not X, it's Y*, *not just X but Y*, "sadece X değil, aynı zamanda Y" | Say Y. Mention X only if someone actually believes it |
 | Ornate verb | *serves as*, *boasts*, "olarak öne çıkmaktadır" | *is*, *has*, "-dır", "var" |
 | Rule of three | *fast, secure and scalable* | Keep it if there really are three things, otherwise keep the one that matters |
-| Flat rhythm | every sentence 10–15 words, every paragraph 3–4 sentences, examples in every sentence | Join connected thoughts, cut examples to one |
+| Flat rhythm | every sentence 10-15 words, every paragraph 3-4 sentences, examples in every sentence | Join connected thoughts, cut examples to one |
 | AI vocabulary | *crucial*, *robust*, *seamless*, "kapsamlı", "bütüncül" | Delete, or write the concrete version |
 | Formatting | **Bold header:** on every item, emoji, `---`, Title Case Headings | Plain paragraphs, simple lists where needed |
 | Leftovers | *I hope this helps*, `[Your Name]`, `utm_source=chatgpt.com`, `oaicite` | Delete chatter and technical debris. Do not fill placeholders: leave them and report them, or delete them with their sentence if that sentence is empty anyway. In a template they belong |
