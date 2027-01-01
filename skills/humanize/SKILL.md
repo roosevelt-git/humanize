@@ -31,7 +31,8 @@ what it is: what does one see in it, who does it, what happens? You will tell th
 
 **2. Tell it.** Now look away from the source. Imagine the person who does this work explaining it to this reader across a table, in good language, and write
 that down. The order, the sentence boundaries, the verbs are yours. The level of formality, the form of address and the purpose of the text are the
-author's: a product page still sells, a contract still binds, a complaint is still angry.
+author's: a product page still sells, a contract still binds, a complaint is still angry. If the user gives a sample of their own writing, take sentence
+length, word choice and punctuation from it (long dashes excepted).
 Before you write, read [references/voice.md](references/voice.md): how people write and where models drift. For Turkish read also
 [references/turkish-voice.md](references/turkish-voice.md) and the entry of your genre in
 [references/turkish-genres.md](references/turkish-genres.md).
@@ -58,6 +59,8 @@ a whole, even when every single sentence looks acceptable.
 - **Invent.** No dates, numbers, names, sources, memories, feelings, reasons or promises that the author did not give. A missing detail is a question for the
   user. Current models invent such things fluently, so check your own sentences for them.
 - **Lose.** Numbers, names, quotations, links, code, conditions and real doubts survive. A doubtful fact stays as it is, and you say why you doubt it.
+- **Change the force of a request.** An offer stays an offer and an instruction an instruction: "iletişime geçebilirsiniz" is not "iletişime geçin", and
+  "katılımınız çok önemli" does not say that attending is compulsory. Leave such a sentence out or ask, but do not write "katılmanız gerekiyor".
 - **Change terms.** What professionals in the field say in that language stays (SOC, sızma testi, names of laws and products). But "it may be a term" is
   the usual excuse for leaving a translation in place. A term has a life of its own: people use it in conversation and the reader has met it before.
   A compound of everyday words that the reader has to work out, or translate back, is a description in the shape of a name. Tell what it describes, and

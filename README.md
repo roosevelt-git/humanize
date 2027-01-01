@@ -119,7 +119,7 @@ skills/humanize/references/signs.md    catalogue of signs, adapted from Wikipedi
 skills/humanize/references/voice.md    how people write and where models drift
 skills/humanize/references/turkish-voice.md  thinking in Turkish instead of translating
 skills/humanize/references/turkish.md  catalogue of Turkish signs, for reviewing; punctuation
-skills/humanize/references/turkish-genres.md  16 Turkish genres: voice, source of knowledge, typical mistakes
+skills/humanize/references/turkish-genres.md  16 Turkish genres, email and chat: voice, source of knowledge, typical mistakes
 skills/humanize/references/turkish-measurement.md  the measurement, for reviewing
 skills/humanize/scripts/scan.py        the scanner
 tests/                                 python3 -m unittest discover tests

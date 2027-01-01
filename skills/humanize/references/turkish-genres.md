@@ -5,7 +5,7 @@ an encyclopedia and not in a blog. So decide the genre first, then judge the tex
 
 Source: about 30,000 Turkish texts from before 2022, compared with texts that Claude models wrote on the same topics or from ordinary requests.
 How it was measured, and the sentence shape of each genre, is in [turkish-measurement.md](turkish-measurement.md). The figures describe what people
-did, good and bad writers alike. They are no target. Read an entry as a portrait of the genre: hear
+did, good and bad writers alike. Section 3 is the exception: it was not measured. They are no target. Read an entry as a portrait of the genre: hear
 the voice, then write; the entries are no list of steps.
 
 ## 1. Choosing the genre
@@ -21,6 +21,8 @@ Ask two questions before touching a sentence: **who is speaking**, and **how do 
 | Opinion | column (`kose`), review (`yorum`) | a named "ben" | what I saw, read, heard, think |
 | Experience | blog (`blog`), travel (`gezi`), complaint (`sikayet`) | "ben" | it happened to me |
 | Fiction | story (`hikaye`) | a narrator | the narrator's angle |
+
+Emails, work messages and chat are in section 3.
 
 If a text mixes two (a corporate blog post, a news-like announcement), take the genre of the place where it will be read. If you cannot tell and
 the choice changes the result, ask.
@@ -137,3 +139,20 @@ marked.
 - **Voice and knowledge.** "Biz" and "siz", for the ear. Repetition is a tool. The argument needs long sentences with a list in them (33).
 - **Models** speak in slogans of ten words and oppose "X değil, Y" (about three times the human rate).
 - **Do:** keep greetings and formulas, they belong. Turn two or three slogans into one argument with a reason. One opposition per speech is enough.
+
+## 3. Messages (not measured)
+
+These come from editing such texts, not from the measurement, so there are no figures and no `--genre` name.
+
+### Email and work message
+- **Voice and knowledge.** One person writes to another who knows the background. What happened, what it means, what is needed from the reader and by when.
+- **Models** open with "Umarım bu mesaj sizi iyi bulur", wrap the news in "sizinle şeffaf bir şekilde paylaşmak istiyoruz" and close with "çekinmeden
+  ulaşabilirsiniz".
+- **Do:** put the news first. Keep "Merhaba" and "Saygılarımla". Cut the author's thanks or apology to one short sentence and add none of your own.
+  Keep record numbers, severity levels and the words the team uses (WAF, bypass, workaround); if the message may leave the team, name the plainer words
+  in your notes. If it does not say what the reader should do, ask. Do not write the request yourself.
+
+### Chat message and forum post
+- **Voice and knowledge.** Someone thinks while typing. Short, questions in the order they came up, half sentences.
+- **Models** turn it into a small article: an introduction, a list, a closing question.
+- **Do:** keep the order and the questions. Do not answer the questions in the text.
