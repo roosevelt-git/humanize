@@ -49,6 +49,28 @@ Say what you want in your own words:
 
 You can also call it by name: `/humanize`.
 
+## In every reply
+
+The skill works on a text when you ask for it. If you want Claude Code to answer you this way all the time, install the output style. It is one file and does not need the skill.
+
+On macOS and Linux:
+
+```sh
+mkdir -p ~/.claude/output-styles
+curl -fsSL https://raw.githubusercontent.com/roosevelt-git/humanize/main/output-styles/humanize.md -o ~/.claude/output-styles/humanize.md
+```
+
+On Windows, in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\output-styles"
+Invoke-WebRequest https://raw.githubusercontent.com/roosevelt-git/humanize/main/output-styles/humanize.md -OutFile "$HOME\.claude\output-styles\humanize.md"
+```
+
+Restart Claude Code and type `/output-style humanize` (version 2.1.269 or later). That turns it on for the project you are in. For all projects, add `"outputStyle": "humanize"` to `~/.claude/settings.json`. `/output-style default` turns it off again. To update, run the download again.
+
+It adds about 690 tokens to every request. We asked three technical questions in Turkish once each, with and without it: the answers went from 943 words to 820 and from 36 bullet points to 12, while output tokens rose from 4,138 to 4,656. Three questions are a small sample. The style is an instruction and not a filter, so an odd sentence can still get through, and most subagents do not see it.
+
 ## How it works
 
 Swapping "pivotal" for "important" leaves the sentence as empty as it was, and mending a translated sentence leaves it translated. So the skill does not
@@ -122,6 +144,7 @@ skills/humanize/references/turkish.md  catalogue of Turkish signs, for reviewing
 skills/humanize/references/turkish-genres.md  16 Turkish genres, email and chat: voice, source of knowledge, typical mistakes
 skills/humanize/references/turkish-measurement.md  the measurement, for reviewing
 skills/humanize/scripts/scan.py        the scanner
+output-styles/humanize.md              the same voice for every Claude Code reply
 tests/                                 python3 -m unittest discover tests
 ```
 
@@ -131,4 +154,4 @@ Thanks to Mr.Gedik ([@h4ck2s3c](https://twitter.com/h4ck2s3c) on Twitter).
 
 ## License
 
-The code and this README are under the [MIT license](LICENSE). The skill's text (`SKILL.md` and `references/`) adapts Wikipedia, so it is under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt), with credit to the contributors of [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). This project is not affiliated with Wikipedia or the Wikimedia Foundation.
+The code and this README are under the [MIT license](LICENSE). The skill's text (`SKILL.md` and `references/`) adapts Wikipedia, so it and the output style drawn from it are under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt), with credit to the contributors of [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). This project is not affiliated with Wikipedia or the Wikimedia Foundation.
