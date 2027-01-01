@@ -1,12 +1,22 @@
 # humanize
 
-A skill for Claude Code (and other agents that read `SKILL.md`) that finds the signs of AI writing in a text and rewrites it so it reads like a person wrote it. It works on English and Turkish.
+A skill for Claude Code (and other agents that read `SKILL.md`) that rewrites Turkish text that sounds generated or translated, so it reads like a person wrote it. It also tells you which sentences give a text away.
 
-It is based on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), the field guide Wikipedia editors keep for spotting generated text. That guide covers English only, so the Turkish part comes from a measurement of our own.
+It is made for Turkish: the rules come from our own measurement of about 30,000 Turkish texts in 16 genres. English works too, based on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), but we do not develop that side further.
 
 ## Example
 
 Before:
+
+> Kritik geri bildirimler, ürün yol haritasını besleyen içgörülere dönüştürülmektedir.
+
+After:
+
+> Üründe sırada ne olacağına, sizden gelen önemli geri bildirimlere bakarak karar veriyoruz.
+
+The first sentence is "feedback is turned into insights that feed the roadmap" in Turkish words. The second says what happens.
+
+In English, before:
 
 > Founded in 2019, our company has grown into a dynamic team of 14 that plays a pivotal role in the logistics industry. Our software isn't just a tracking tool — it's a comprehensive solution that enhances operational efficiency. 60% of our customers reduced delivery delays in the first month, underscoring the value of our platform.
 
@@ -32,10 +42,10 @@ The scanner needs Python 3.9 or later and nothing else.
 
 Say what you want in your own words:
 
-- "humanize this", with the text pasted or a file path
-- "did AI write this? what gives it away?" (it reviews and leaves the text alone)
-- "write a release note for this, and don't make it sound generated"
-- "şu yazı AI kokuyor, düzelt"
+- "şu yazı AI kokuyor, düzelt", with the text pasted or a file path
+- "bunu yapay zekâ mı yazmış, nereden belli?" (it reviews and leaves the text alone)
+- "bunun için bir duyuru yaz, yapay zekâ yazmış gibi durmasın"
+- "humanize this"
 
 You can also call it by name: `/humanize`.
 
@@ -94,7 +104,8 @@ models. Details, genre table and limits are in
 ## Limits
 
 - It does not promise to beat AI detectors and does not write to their scores.
-- The scanner's comparison recognises a name only when it stands inside a sentence. If a name appears only as the first word of a sentence and the rewrite drops it, you get no warning.
+- The scanner's comparison recognises a name only inside a sentence or in parentheses. If a name appears only as the first word of a sentence or after a colon and the rewrite drops it, you get no warning.
+- The scanner tells only Turkish and English apart. Text in another language is taken for one of the two.
 - A review can tell you which way a text leans. It cannot prove who wrote it, so do not use it to accuse a student or an applicant.
 - If you must disclose AI use (Wikipedia, coursework, journals), rewriting does not change that.
 - The current-model side of the Turkish measurement is one company's models, and the human side includes careless web text.

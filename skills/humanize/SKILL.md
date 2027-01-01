@@ -1,10 +1,10 @@
 ---
 name: humanize
 description: >
-  Finds the signs of AI writing in a text and rewrites it so it reads like a person wrote it, keeping every fact. Works on
-  English and Turkish; based on Wikipedia's "Signs of AI writing" guide. Use it when the user says "humanize this", "make this
-  sound human", "remove the AI tells", "de-slop this", "this reads like ChatGPT", or in Turkish "insanlaştır", "yapay zekâ yazmış
-  gibi durmasın", "AI kokuyor", "daha doğal yaz". Also use it when the user asks whether a text was written by AI or which
+  Rewrites Turkish text that sounds generated or translated so it reads like a person wrote it, keeping every fact, and says
+  which sentences give a text away. Made for Turkish and measured on it; English works too. Use it when the user says
+  "insanlaştır", "yapay zekâ yazmış gibi durmasın", "AI kokuyor", "çeviri kokuyor", "daha doğal yaz", or in English "humanize
+  this", "make this sound human", "remove the AI tells", "de-slop this", "this reads like ChatGPT". Also use it when the user asks whether a text was written by AI or which
   sentences give it away, and when they want a blog post, email, report, README, announcement, LinkedIn post or résumé written
   or edited so that it does not sound generated. For prose only: not for UI design, translation, code or plain proofreading.
 ---
@@ -47,6 +47,7 @@ order", a "wrong or", a "mostly"). Would the author sign each of your sentences 
 wording and move the claim back. Nothing is there that the author did not say. For files and longer
 texts let the script check numbers, names, quotes and links:
 `python3 <skill folder>/scripts/scan.py new.md --before old.md` (keep a copy of the original in a temporary folder).
+If the first line of its output names the wrong language, add `--lang tr` or `--lang en`.
 
 **How far to go** depends on the text, not on a count. What a person wrote well stays word for word, and then you say so. A person's rough, lively text gets
 its slips corrected and keeps its voice. In a text that is sound but for one passage, retell that passage. A generated or translated text is retold as
@@ -106,7 +107,8 @@ deliver the whole text again.
 
 For this mode read the catalogue first: [references/signs.md](references/signs.md) for English (sections 9-11 for every language),
 [references/turkish.md](references/turkish.md) and [references/turkish-measurement.md](references/turkish-measurement.md) for Turkish. Run
-`python3 <skill folder>/scripts/scan.py text.md`, for Turkish with `--genre NAME`. It finds patterns and cannot see meaning.
+`python3 <skill folder>/scripts/scan.py text.md`, for Turkish with `--genre NAME`. If its first line names the wrong language, add `--lang tr` or `--lang en`. It finds patterns and
+cannot see meaning.
 
 Do not change the text. **Say which way you lean in one sentence first** ("I don't think so", "probably yes, because…", "this text
 can't tell us"). Then give the two or three strongest reasons, and finish with how to check. If there are no signs, say so; do not

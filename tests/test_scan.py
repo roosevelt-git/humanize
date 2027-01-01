@@ -73,7 +73,29 @@ class Patterns(unittest.TestCase):
         text = "See :contentReference[oaicite:3]{index=3} and https://a.org/x?utm_source=chatgpt.com. Ask [Contact Name] by [tarih]."
         self.assertLessEqual({"ChatGPT artifact", "Chatbot tracking parameter", "Unfilled placeholder"}, names(text, "en"))
         self.assertEqual([], scan.scan("See [the title page](https://a.org/x) and items[0].", "en")[0])
-        self.assertIn("Unfilled placeholder", names("Başvurunuzu [Birim] inceleyecek.", "tr"))
+        for blank in ("[Birim]", "[İsim]", "[isim]", "[Ad]", "[Müşteri]", "[Müşteri Adı]", "[Adres]", "[Ürün adı]"):
+            with self.subTest(blank=blank):
+                self.assertIn("Unfilled placeholder", names(f"Sayın {blank}, başvurunuz alındı.", "tr"))
+        for text in ("Bkz. [Adres](https://a.org/x).", "Bu söz [adalet] üzerinedir.", "Dizi [adet] ile başlar."):
+            with self.subTest(text=text):
+                self.assertNotIn("Unfilled placeholder", names(text, "tr"))
+
+    def test_a_passage_in_several_categories_counts_once(self):
+        signs, _, count = scan.scan("It grew, underscoring its importance.", "en")
+        self.assertEqual(3, len(signs))
+        self.assertEqual((1, 1), (count["strong"], count["certain+strong"]))
+        text = "Bu durum köprünün önemini vurgulamaktadır. Uzmanlara göre köprü eskidir."
+        self.assertEqual(3, sum(len(hits) for _, strength, hits in scan.scan(text, "tr")[0] if strength == "strong"))
+        self.assertEqual(2, scan.scan(text, "tr")[2]["strong"])
+        self.assertEqual((0, 1), tuple(scan.scan("Sayın [İsim], merhaba.", "tr")[2][k] for k in ("certain", scan.PLACEHOLDER)))
+
+    def test_a_link_leaves_the_end_of_the_sentence(self):
+        for text in ("Rapor [burada](https://a.org/x). Sonuç olarak karar çıktı.", "Rapor burada: https://a.org/x. Sonuç olarak karar çıktı."):
+            with self.subTest(text=text):
+                self.assertEqual(2, scan.measure(text)["sentences"])
+                self.assertEqual(0, scan.measure(text)["punctuation"]["("])
+                self.assertIn("Summary closing", names(text, "tr"))
+        self.assertEqual(1, scan.measure("Köprü (eski olan) kapandı.")["punctuation"]["("])
 
     def test_code_and_links_are_ignored_and_lines_stay_right(self):
         text = "Fine.\n\n```\na testament to code\n```\n\nIt is a testament to nothing. See https://a.org/robust and `crucial`.\n"
@@ -246,6 +268,17 @@ class Compare(unittest.TestCase):
         self.assertEqual([], scan.compare("İki kişi geldi.", "Oraya iki kişi geldi."))
         self.assertEqual([], scan.compare("Masanın altı kirli.", "Masa kirli."))
         self.assertEqual(["  LOST  number word: altı"], scan.compare("Orada altı kişi var.", "Orada kişiler var."))
+        self.assertEqual([], scan.compare("Dün altı kişi geldi.", "ALTI kişi geldi dün."))
+        self.assertEqual(["  LOST  number word: altı"], scan.compare("Bugün altı kişi geldi.", "Bugün birkaç kişi geldi."))
+        self.assertEqual([], scan.compare("It took six days.", "SIX days it took."))
+
+    def test_names_in_parentheses_and_with_foreign_capitals(self):
+        for old, new, name in (("Şirket (Siemens) büyüdü.", "Şirket büyüdü.", "Siemens"), ("Müdür (Selin Kaya) geldi.", "Müdür (Selin) geldi.", "Kaya"),
+                               ("Orada Élodie ile tanıştık.", "Orada tanıştık.", "Élodie")):
+            with self.subTest(old=old):
+                self.assertEqual([f"  LOST  name: {name}"], scan.compare(old, new))
+        self.assertEqual([], scan.compare("Toplantı bitti. (Karar yarın açıklanacak.)", "Toplantı bitti, karar yarın açıklanacak."))
+        self.assertEqual([], scan.compare("Toplantı bitti. (Herkes dağıldı.)", "Toplantı bitti."))
 
     def test_wrapping_is_not_a_difference(self):
         import textwrap
@@ -269,6 +302,11 @@ class Compare(unittest.TestCase):
     def test_removed_debris_is_not_a_lost_number(self):
         self.assertEqual([], scan.compare("Usage fell to 187 :contentReference[oaicite:2]{index=2}. It rose later [cite: 4, 5].",
                                           "Usage fell to 187. It rose later."))
+        for debris in (" [oai_citation:0‡a.org](https://a.org/x)", " :oai_citation:3‡a.org (https://a.org/x)"):
+            with self.subTest(debris=debris):
+                self.assertEqual([], scan.compare(f"Kullanım 187'ye düştü{debris}.", "Kullanım 187'ye düştü (https://a.org/x)."))
+        self.assertEqual([], scan.compare("Kullanım 187'ye düştü [span_1](start_span).", "Kullanım 187'ye düştü."))
+        self.assertEqual([], scan.compare(':::writing{variant="document" id="12345"}\nKullanım düştü.\n:::', "Kullanım düştü."))
         self.assertEqual(["  LOST  number: 2"], scan.compare("It took 2 days :contentReference[oaicite:2]{index=2}.", "It took days."))
 
     def test_changing_a_dash_in_a_range_is_not_a_difference(self):

@@ -165,12 +165,15 @@ ARTIFACTS = [
     ("Writing-block artifact", r":::\s*\w+\{[^}\n]*\}"),
     ("Chatbot tracking parameter", r"utm_source=(?:chatgpt\.com|openai|copilot\.com)|referrer=grok\.com"),
     ("Model refers to itself", r"(?i)\bas an? (?:ai|large) language model\b|\bas of my last (?:knowledge|training) update\b|bir yapay zek[aâ] (?:dil )?modeli olarak|son bilgi güncelleme"),
-    (PLACEHOLDER, r"\[(?:Your|Insert|Describe|Link to|Company|Department|Buraya|Birim|Şirket|Kurum|Departman|İletişim|Telefon|E-posta|Unvan|Pozisyon|İsminiz)[^\]\n]*\](?!\()|\[[^\]\n]{0,40}\b(?:Names?|Date|Title|Email|Address|URL|Adı|Adınız|Soyadınız|Ad Soyad|[Tt]arih|Tutar|neden)\b[^\]\n]*\](?!\()|\b(?:INSERT|PASTE)_[A-Z_]+\w*|\b20\d\d-(?:XX|xx|\d\d-XX)|https?://(?:www\.)?example\.com/\w+"),
+    (PLACEHOLDER, r"\[(?:Your|Insert|Describe|Link to|Company|Department|Buraya|Birim|Şirket|Kurum|Departman|İletişim|Telefon|E-posta|Unvan|Pozisyon|İsminiz)[^\]\n]*\](?!\()|\[[^\]\n]{0,40}\b(?:Names?|Date|Title|Email|Address|URL|Adı|Adınız|Soyadınız|Ad Soyad|[Tt]arih|Tutar|neden)\b[^\]\n]*\](?!\()|\[(?:[İi]sim|[Aa]d|[Mm]üşteri|[Aa]lıcı|[Aa]dres|[Ss]aat|[Ii]mza|İmza|[Gg]örev|[Üü]rün|[Pp]roje|[Şş]ehir)(?: [^\]\n]{1,30})?\](?!\()|\b(?:INSERT|PASTE)_[A-Z_]+\w*|\b20\d\d-(?:XX|xx|\d\d-XX)|https?://(?:www\.)?example\.com/\w+"),
 ]
 
 CURLY = "Curly quote or apostrophe"
 # Whole citation markers, so that the digits inside them do not count as facts.
-DEBRIS = r":?contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\[cite: ?\d[\d, ]*\]|\bturn\d+(?:search|view|news|file)\d+|【\d+†[^】]*】|\[(?:attached_file|web):\d+\]"
+DEBRIS = r":?contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\[cite: ?\d[\d, ]*\]|\bturn\d+(?:search|view|news|file)\d+|【\d+†[^】]*】|\[(?:attached_file|web):\d+\]" \
+    r"|\[?:?oai_citation:\d+‡[^\]\s(]*\]?|\[span_\d+\]\((?:start|end)_span\)|:::\s*\w+\{[^}\n]*\}"
+# A link without the punctuation that follows it, so that a link at the end of a sentence leaves the full stop.
+LINK = r"https?://[^\s<>)\]\"”]*(?<![.,;:!?'’*`…])"
 EMOJI = r"[\U0001F300-\U0001FAFF\u2600-\u27BF]"
 FORMAT = [
     ("Bold-header list item", r"(?m)^\s*(?:[-*•]|\d+[.)])\s+(?:%s\s*)?\*\*[^*\n]+\*\*\s*[:.—–-]?|^\s*(?:[-*•]|\d+[.)])\s+\*\*[^*\n]+:\*\*" % EMOJI),
@@ -227,7 +230,7 @@ def mask(text):
     def blank(m):
         return re.sub(r"[^\n]", " ", m.group())
     text = re.sub(r"\A---\n.*?\n---\n", blank, text, flags=re.S)
-    for pattern in (r"```.*?```", r"<!--.*?-->", r"`[^`\n]+`", r"https?://\S+"):
+    for pattern in (r"```.*?```", r"<!--.*?-->", r"`[^`\n]+`", r"(?<=\])\([^\s()]+(?: \"[^\"\n]*\")?\)", LINK):
         text = re.sub(pattern, blank, text, flags=re.S)
     return text
 
@@ -276,7 +279,7 @@ def detect_language(text):
 
 
 def find(text, patterns, folded):
-    """Return (line, excerpt) for every match; overlapping matches count once.
+    """Return (line, excerpt, span) for every match; overlapping matches count once.
 
     Runs of spaces count as one, so that a phrase is found across an indented line break too.
     """
@@ -292,8 +295,17 @@ def find(text, patterns, folded):
                 continue
             taken.append((a, b))
             start = a + len(text[a:b]) - len(text[a:b].lstrip())
-            hits.append((text.count("\n", 0, start) + 1, " ".join(text[a:b].split())))
+            hits.append((text.count("\n", 0, start) + 1, " ".join(text[a:b].split()), (a, b)))
     return sorted(hits)
+
+
+def passages(signs, *strengths):
+    """Count the places with a sign. A phrase that stands in several categories is one place; placeholders are counted apart."""
+    count, end = 0, 0
+    for a, b in sorted(span for name, strength, hits in signs if strength in strengths and name != PLACEHOLDER for *_, span in hits):
+        count += a >= end
+        end = max(end, b)
+    return count
 
 
 def is_name_list(excerpt):
@@ -303,6 +315,7 @@ def is_name_list(excerpt):
 
 
 def scan(text, lang):
+    """Return the signs as (category, strength, [(line, excerpt)]), the formatting, and the number of places with a sign."""
     prose = mask(text)
     folded = fold(unwrap(prose), lang)
     signs = []
@@ -320,7 +333,10 @@ def scan(text, lang):
     formatting = [(name, len(re.findall(pattern, prose))) for name, pattern in FORMAT
                   if not (name == CURLY and lang == "tr")]  # curly is the standard form in Turkish
     formatting.append(("Bold in text", len(re.findall(r"\*\*[^*\n]+\*\*", prose))))
-    return signs, [(name, n) for name, n in formatting if n]
+    count = {s: passages(signs, s) for s in (CERTAIN, STRONG, WEAK)}
+    count["certain+strong"] = passages(signs, CERTAIN, STRONG)
+    count[PLACEHOLDER] = sum(len(hits) for name, _, hits in signs if name == PLACEHOLDER)
+    return [(name, strength, [hit[:2] for hit in hits]) for name, strength, hits in signs], [(name, n) for name, n in formatting if n], count
 
 
 def measure(text):
@@ -372,7 +388,8 @@ def is_narrow(measured, genre):
     return longest < 0.85 * GENRES[genre][0][0] and vocabulary > GENRES[genre][3][0]
 
 
-NUMBER_WORDS = r"\b(iki|üç|dört|beş|(?<![ıiuü]n )altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüzde|bin|binlerce|milyon|milyar|yarısı|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds?|thousands?|millions?|billions?|half)\b"
+# "Masanın altı" is no number, but "dün altı kişi" and "bugün altı kişi" are.
+NUMBER_WORDS = r"\b(iki|üç|dört|beş|(?:(?<=\bdün )|(?<=gün )|(?<![ıiuü]n ))altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüzde|bin|binlerce|milyon|milyar|yarısı|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds?|thousands?|millions?|billions?|half)\b"
 
 
 def facts(text):
@@ -381,14 +398,14 @@ def facts(text):
     text = re.sub(dict(ARTIFACTS)[PLACEHOLDER], " ", text)
     text = re.sub(DEBRIS, " ", text)  # the number inside a citation marker is not a fact
     found = {"link": {link.rstrip(".,;:!?'`*’”") for link in re.findall(r"https?://[^\s)>\]\"]+", text)}}
-    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(LINK, " ", text)
     found["number"] = {n.rstrip(".,:/") for n in re.findall(r"\d[\d.,:/]*", text)}
-    found["number word"] = set(re.findall(NUMBER_WORDS, text.replace("İ", "i").lower()))
+    found["number word"] = set(re.findall(NUMBER_WORDS, fold(text, "tr"))) | set(re.findall(NUMBER_WORDS, fold(text, "en")))
     found["quote"] = {" ".join(q.split()) for q in re.findall(r"[\"“«]([^\"”»\n]{3,}?)[\"”»]", text)}
     text = re.sub(r"(?m)^(\s*(?:[-*•]|\d+[.)])\s+)\*\*[^*\n]+\*\*:?", r"\1", text)  # bold item headers are not names
     text = re.sub(r"(?m)^\s*(#.*|\s*(?:[-*•]|\d+[.)])\s+)", "\n", text.replace("**", ""))
     # A capital that opens a sentence is not a name; an apostrophe and what follows it is dropped.
-    found["name"] = {n for n in re.findall(r"(?<=[\w,;)] )([A-ZÂÇĞİÎÖŞÜÛ][\w-]+)", text) if n != "I"}
+    found["name"] = {n for n in re.findall(r"(?<=[\w,;)] )\(?([^\W\d_][\w-]+)", text) if n[0].isupper()}
     return found
 
 
@@ -440,9 +457,8 @@ def main():
         sys.exit("The text is empty.")
     old = read(a.before) if a.before else ""
     lang = detect_language(old + "\n" + text) if a.lang == "auto" else a.lang
-    signs, formatting = scan(text, lang)
+    signs, formatting, count = scan(text, lang)
     m = measure(text)
-    count = {s: sum(len(hits) for _, strength, hits in signs if strength == s) for s in (CERTAIN, STRONG, WEAK)}
     enough = m["words"] >= 150
 
     def rate(n):
@@ -450,6 +466,7 @@ def main():
 
     print(f"Language: {lang} | {m['words']} words, {m['sentences']} sentences | sentence length mean {m['mean']:.1f}, sd {m['sd']:.1f}")
     print(f"Signs: certain {count[CERTAIN]}, strong {count[STRONG]}{rate(count[STRONG])}, weak {count[WEAK]}{rate(count[WEAK])}"
+          + (f", placeholders {count[PLACEHOLDER]}" if count[PLACEHOLDER] else "")
           + ("" if enough else " | short text: density and rhythm mislead"))
     print("Punctuation: " + (" ".join(f"{k}{n}" for k, n in m["punctuation"].most_common()) or "full stops only"))
     if s := structure(text):
@@ -487,14 +504,9 @@ def main():
     if formatting:
         print("\nFormatting: " + "; ".join(f"{name}: {n}" for name, n in formatting))
     if a.before:
-        def tally(found):
-            """Certain and strong signs; placeholders apart, because a template is supposed to have them."""
-            blanks = sum(len(hits) for name, _, hits in found if name == PLACEHOLDER)
-            return sum(len(hits) for _, strength, hits in found if strength != WEAK) - blanks, blanks
-
-        (old_signs, old_blanks), (new_signs, new_blanks) = tally(scan(old, lang)[0]), tally(signs)
-        print(f"\nComparison: {measure(old)['words']} → {m['words']} words, certain+strong signs {old_signs} → {new_signs}"
-              + (f", placeholders {old_blanks} → {new_blanks}" if old_blanks or new_blanks else ""))
+        before = scan(old, lang)[2]
+        print(f"\nComparison: {measure(old)['words']} → {m['words']} words, certain+strong signs {before['certain+strong']} → {count['certain+strong']}"
+              + (f", placeholders {before[PLACEHOLDER]} → {count[PLACEHOLDER]}" if before[PLACEHOLDER] or count[PLACEHOLDER] else ""))
         s_old, s_new = structure(old), structure(text)
         if s_old and s_new:
             print(f"  Sentence length sd/mean {s_old['variation']:.2f} → {s_new['variation']:.2f} (a drop means a flatter rhythm)")
