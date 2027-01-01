@@ -11,115 +11,74 @@ description: >
 
 # Humanize
 
-## What goes wrong
+## The idea
 
-A language model leans towards the likeliest sentence. Rare, specific facts drop out and praise that would fit any subject takes
-their place: "inventor of the first train-coupling device" turns into "a revolutionary titan of industry". The text gets vaguer
-and louder at the same time. Most of the signs below come from that drift.
+A generated or translated text has its sentences before it has something to say. Whoever edits it sentence by sentence inherits those sentences: swaps a
+word, repairs a reference, and hands back the same text with better manners. So do not edit the sentences. **Understand what is being said, put the
+text away, and say it yourself, in the language the reader thinks in. Then compare with the source, so that nothing was lost or made up.**
 
-So swapping words does not help. Replace "plays a pivotal role" with "serves a key function" and the sentence is as empty as
-before, and the reader can tell. Ask of every sentence: **what does the reader learn here?** If there is something, say it
-directly. If there is nothing, delete the sentence.
+There is no list of forbidden words here. The reference files say what we measured in human and generated texts and what it means; they train the ear and
+are not a checklist. Where they and your ear for the language disagree, trust the ear.
 
-## What to protect
+## How to work
 
-- **Add no facts.** Specific detail makes a text human; invented detail makes it false. Do not make up dates, numbers, names,
-  sources, memories or opinions. Thanks, feelings, promises and reasons the author did not give count as inventions too. If a
-  detail is missing, cut or simplify the sentence and ask the user for the detail when you deliver.
-- **Lose no facts.** Numbers, names, quotes, links, code, conditions and real doubts stay. Do not turn "may" into "does", and do
-  not strip the source from a sourced claim. What goes is *evaluation* ("this is very important"). A sentence that carries advice,
-  a condition or a claim stays, in simpler words, even when it is general. To tell them apart, ask whether the sentence could turn
-  out to be false and whether it stops making sense when you swap the subject. Two noes mean it is empty. ("Olive oil is a major
-  part of the region's economy" could be false, so keep it and ask for the share.) Adjectives of praise about the author's own product
-  ("powerful, flexible, lightweight") are evaluation, unless the text backs them with a fact. If the whole text is generalities, style will
-  not save it: shorten it and say which concrete information is missing.
-- **Keep the author's voice.** Do not change the level of formality, the form of address or the terminology. If the user gives a
-  sample of their own writing, take sentence length, word choice and punctuation from it. In a chat message lower case and spoken forms
-  ("idk", "bakıcam") are voice, not mistakes.
-- **Do not fake humanity.** No deliberate typos, slang, "honestly", "let's be real", invented anecdotes or forced jokes. They are
-  one more artificial layer.
-- **No em dashes and no en dashes.** The result contains neither "—" nor "–", in any language, even if the original or the author's sample
-  has them. Inside a sentence use a comma, parentheses, a colon or a new sentence. In ranges use a hyphen ("2019-2021"). Put dialogue in
-  quotation marks. In a quotation replace the dash too, keep every word, and say so under "Changes". Only code and links keep theirs,
-  because a change would break them. The scan lists what is left under "Formatting".
-- **Do not overcorrect.** Lists of three and "additionally" are not banned. People use them; the problem is density. A
-  text reduced to full stops, commas and equally short sentences is a sign of newer models.
-- **Keep the force of a request.** "It is of great importance that staff contact the help desk" is an instruction. Write "staff
-  need to contact the help desk", not a polite suggestion. Do not strengthen one either: "your participation is critical" does not say
-  that attending is compulsory. Delete it or ask, but do not write "you must attend".
-- **Report doubtful facts, do not fix them.** Leave the statement as it is and say why you doubt it when you deliver.
-- **Leave good sentences alone.** If the scan is clean and the text already reads as if a person wrote it, say so and correct only
-  spelling, punctuation, run-on sentences and plain slips such as a missing word. If a slip can be repaired in more than one way, leave it
-  and ask. Keep the author's words. A synonym ("noticed" → "saw", "gözlemledik" → "gördük") does not make
-  the text better, only less theirs.
+**1. Understand.** Who is speaking, to whom, and what should the reader know or do afterwards? Put each statement into your own plain words, as facts: who
+does what, to what, under which condition, how certain. Where you cannot, the source is vague; note the question. Drop what is only praise or
+packaging, and what a tool left behind: chat phrases ("I hope this helps"), citation debris (`oaicite`), tracking codes in links, bold labels and emoji on every
+item. An unfilled placeholder is not yours to fill; keep it and report it. If a phrase makes sense only once you hear the English behind it, write down what it *means*, not what it says.
+The phrases that sound professional need this most. Go through every compound the text uses as if it were a fixed name and say in a sentence
+what it is: what does one see in it, who does it, what happens? You will tell that, not the compound.
 
-## Steps
+**2. Tell it.** Now look away from the source. Imagine the person who does this work explaining it to this reader across a table, in good language, and write
+that down. The order, the sentence boundaries, the verbs are yours. The level of formality, the form of address and the purpose of the text are the
+author's: a product page still sells, a contract still binds, a complaint is still angry.
+Before you write, read [references/voice.md](references/voice.md): how people write and where models drift. For Turkish read also
+[references/turkish-voice.md](references/turkish-voice.md) and the entry of your genre in
+[references/turkish-genres.md](references/turkish-genres.md).
 
-1. **Pick the mode.**
-   - *Rewrite* (default): there is a text and it should read as human.
-   - *Review*: "did AI write this?", "what gives it away?" Do not change the text; go to "Review mode".
-   - *Write*: a new text is wanted. Write by the same principles, then apply steps 4 and 5 to your own draft.
-2. **Get to know the text.** Language, genre, reader, purpose. Ask the user only if the answer would really change the result.
-3. **Back up and scan.** First copy the original to a temporary folder; step 5 needs it. Then run the script in this skill's folder:
-   `python3 <skill folder>/scripts/scan.py text.md`
-   If its first line names the wrong language, add `--lang tr` or `--lang en`.
-   The script finds patterns and cannot see meaning. Treat its list as hints and read the text yourself. For English read
-   [references/signs.md](references/signs.md), for Turkish read [references/turkish.md](references/turkish.md). Review mode needs no
-   backup, but also read sections 9-11 of signs.md. "Strong" in the output means the pattern is rare in human text; a single
-   match can still be chance. For other languages the script only finds chatbot artifacts and formatting reliably, so rely on
-   your own reading.
-4. **Rewrite**, in this order: content (empty and inflated sentences), then language, then formatting. Work on whole paragraphs
-   and avoid patching sentence by sentence. Once the empty sentences are gone, the order and the links between the rest change
-   too, and the text usually gets shorter.
-5. **Verify.** Compare with the backup:
-   `python3 <skill folder>/scripts/scan.py new.md --before old.md`
-   Account for every LOST and ADDED line and fix those you did not intend. The script checks only numbers, names, quotes and links,
-   so compare claims, conditions and doubts yourself, sentence by sentence. Then read the new text from the top and ask "what still
-   gives this away?" Fix what you find; one pass is enough. Getting the counter to zero is not the goal.
-6. **Deliver.**
+**3. Listen.** Read your version alone, aloud in your head, as a reader who has never seen the source and knows no other language. Wherever you
+stumble, or understand only because you know what was meant, or could guess the sentence before reading it, tell that part again. A phrase
+does not earn its place by having stood in the source.
 
-## What to look for and what to do
+**4. Compare.** Now take the source again and go through it statement by statement. Your freedom was in the wording; the content is the
+author's. Everything it claims is still claimed, as widely and as firmly as before: "may" is not "does", an aim is not a result, a finding is not an
+order. Small statements go missing most easily (an opening claim, "short", "strong", who does it), and explanations slip in most easily (an "in which
+order", a "wrong or", a "mostly"). Would the author sign each of your sentences as exactly what they meant? If the wording is good and the claim has moved, keep the
+wording and move the claim back. Nothing is there that the author did not say. For files and longer
+texts let the script check numbers, names, quotes and links:
+`python3 <skill folder>/scripts/scan.py new.md --before old.md` (keep a copy of the original in a temporary folder).
 
-| Sign | Typical form | What to do |
-|---|---|---|
-| Inflated significance | *pivotal moment*, *testament to*, "önemli bir rol oynamaktadır" | Write the concrete effect, or delete |
-| Importance label | *access control is another key area*, "güven bu işin temelidir" | Delete it and start with the concrete sentence that follows |
-| Tacked-on commentary | *, highlighting…*, *, underscoring…*, "…önemini vurgulayarak" | End the sentence at the fact |
-| Vague attribution | *experts argue*, *studies show*, "uzmanlara göre" | Name the source. If unknown: keep the claim and ask for the source when the argument depends on it, otherwise cut it and say so |
-| Coverage instead of content | *was featured in…*, *X identified him as…* | State the information and move the source to a note or parentheses |
-| Vague connection | *associated with*, *in connection with* | Name the relation: ran, founded, bought |
-| Challenges and future | *despite these challenges*, "tüm bu zorluklara rağmen" | Keep a concrete problem, drop the formula |
-| Needless hedging | *should be treated as… rather than…*, *it is important to note* | State a real doubt once, plainly |
-| Negative parallelism | *it's not X, it's Y*, *not just X but Y*, "sadece X değil, aynı zamanda Y" | Say Y. Mention X only if someone actually believes it |
-| Ornate verb | *serves as*, *boasts*, "olarak öne çıkmaktadır" | *is*, *has*, "-dır", "var" |
-| Rule of three | *fast, secure and scalable* | Keep it if there really are three things, otherwise keep the one that matters |
-| Flat rhythm | every sentence 10-15 words, every paragraph 3-4 sentences, examples in every sentence | Join connected thoughts, cut examples to one |
-| AI vocabulary | *crucial*, *robust*, *seamless*, "kapsamlı", "bütüncül" | Delete, or write the concrete version |
-| Formatting | **Bold header:** on every item, emoji, `---`, Title Case Headings | Plain paragraphs, simple lists where needed |
-| Leftovers | *I hope this helps*, `[Your Name]`, `utm_source=chatgpt.com`, `oaicite` | Delete chatter and technical debris. Do not fill placeholders: leave them and report them, or delete them with their sentence if that sentence is empty anyway. In a template they belong, and only the sentences around them are edited |
+**How far to go** depends on the text, not on a count. What a person wrote well stays word for word, and then you say so. A person's rough, lively text gets
+its slips corrected and keeps its voice. In a text that is sound but for one passage, retell that passage. A generated or translated text is retold as
+a whole, even when every single sentence looks acceptable.
 
-Current models use fewer pet words but kept the structure. A text with a clean word list can still feel generated, so look at the
-"Structure" line of the scan and check whether the text contains any numbers, names or events. Rhythm is weak evidence: the ranges for
-human and model text overlap, and below about 20 sentences the figure means nothing.
+## What you may not do
 
-The same goes for a formula in new words. Readers recognise the *job* a sentence does: "I'm happy to address any concerns" and
-"I will gladly resolve any issues" are the same empty sentence.
+- **Invent.** No dates, numbers, names, sources, memories, feelings, reasons or promises that the author did not give. A missing detail is a question for the
+  user. Current models invent such things fluently, so check your own sentences for them.
+- **Lose.** Numbers, names, quotations, links, code, conditions and real doubts survive. A doubtful fact stays as it is, and you say why you doubt it.
+- **Change terms.** What professionals in the field say in that language stays (SOC, sızma testi, names of laws and products). But "it may be a term" is
+  the usual excuse for leaving a translation in place. A term has a life of its own: people use it in conversation and the reader has met it before.
+  A compound of everyday words that the reader has to work out, or translate back, is a description in the shape of a name. Tell what it describes, and
+  mention the replaced phrase in your notes in case it is the title of something. Doubt speaks for telling.
+- **Fake a human.** No planted mistakes, slang, confessions or jokes.
+- **Use long dashes.** Neither "—" nor "–" in the result, in any language, except in code and links.
 
-Make room for what human writing has and model output lacks: *is* and *has*, plain verbs (*wrote*, *used*, *died*), definite
-statements (*the first*, *the only*, *one of the best*), measured qualifiers (*very*, *perhaps*, *tends to*), sentences of different
-lengths, parentheses and questions, and in English semicolons (in Turkish the model texts had more of those, see turkish.md). Use them
-where the text supports them. Do not sprinkle them in.
+## Writing from nothing
+
+Work the same way with what the user told you. General knowledge of the trade may be used, never as something this firm or person does. Leave out what you
+do not know and ask for it.
 
 ## Example
 
-**Original:** Founded in 2019, our company has grown into a dynamic team of 14 that plays a pivotal role in the logistics industry.
-Our software isn't just a tracking tool — it's a comprehensive solution that enhances operational efficiency. 60% of our customers
-reduced delivery delays in the first month, underscoring the value of our platform.
+**Source:** "Kritik geri bildirimler, ürün yol haritasını besleyen içgörülere dönüştürülmektedir."
 
-**Rewritten:** We started in 2019 and there are 14 of us. We make tracking software for logistics companies. In their first month,
-60% of our customers reduced delivery delays.
+**Edited, and wrong:** "Kritik geri bildirimleri, ürün yol haritamızı besleyen içgörülere dönüştürüyoruz." The doer is back and the ending is friendlier, but it is
+still *feedback turned into insights that feed the roadmap*.
 
-**To ask the user:** How much shorter did the delays get? Which work does "operational efficiency" refer to?
+**What it says:** Customers tell us things. We look at the important ones when we decide what to build next.
+
+**Told:** "Üründe sırada ne olacağına, sizden gelen önemli geri bildirimlere bakarak karar veriyoruz."
 
 ## Delivery
 
@@ -133,10 +92,21 @@ If the text was pasted into the chat, reply in this order:
 4. **Missing information:** only if there is any. Concrete facts that would strengthen the text and that you cannot know, and any
    placeholders you found.
 
+If you wrote a new text, give the text, then items 3 and 4 only. General knowledge about the trade may be used and goes under "To check". Never
+state it as something this particular firm does: write "a penetration test usually covers…". Blanks in brackets only where the text cannot
+stand without the fact (a news item, a complaint); elsewhere leave the sentence out and ask.
+
 If the text is in a file, edit the file in place and keep the original in a temporary folder, or where the user asks. In the chat give
 the path of the original, then items 2 to 4 only. Write your notes in the user's language and leave the text in its own.
 
+**When the user corrects you**, treat the correction as an example of a kind, not as one phrase. Find the kind, go through the whole text for it, and
+deliver the whole text again.
+
 ## Review mode
+
+For this mode read the catalogue first: [references/signs.md](references/signs.md) for English (sections 9-11 for every language),
+[references/turkish.md](references/turkish.md) and [references/turkish-measurement.md](references/turkish-measurement.md) for Turkish. Run
+`python3 <skill folder>/scripts/scan.py text.md`, for Turkish with `--genre NAME`. It finds patterns and cannot see meaning.
 
 Do not change the text. **Say which way you lean in one sentence first** ("I don't think so", "probably yes, because…", "this text
 can't tell us"). Then give the two or three strongest reasons, and finish with how to check. If there are no signs, say so; do not
@@ -145,8 +115,13 @@ force any.
 - **Certain leftovers** (`oaicite`, `[cite: 1]`, "as an AI language model", placeholders) mean something on their own. But
   `utm_source=chatgpt.com` shows only that the link came from ChatGPT, not that ChatGPT wrote the text.
 - **The most telling sentences:** quote them, name the sign and say why the sentence is empty.
+- **Shape:** for Turkish weigh the "Shape" line more than the word list (the scan prints none for short texts, then leave it out;
+  its warning about rhythm below 20 sentences does not cover "Shape", but the shorter the text, the less it says). In our
+  measurement the word signs told current models from people no better than a coin, while the shape did (no long sentence, hardly a repeated
+  word). In English rhythm is weak evidence, and below about 20 sentences it means nothing.
 - **Density:** one or two signs are chance. Many signs of different kinds together mean something.
-- **Evidence against:** unexpected specific detail, varied sentence length, human roughness such as a dropped word or inconsistent
+- **Evidence against:** specific detail that can be checked and turns out true (vivid detail alone proves nothing, current models invent it),
+  sentences of very different length, human roughness such as a dropped word or inconsistent
   spelling, a text older than 30 November 2022, a style that matches the author's earlier writing, an author who can explain their
   choices.
 - **Other explanations:** the text may be copied or translated. If style or quotation marks change between paragraphs, or the text

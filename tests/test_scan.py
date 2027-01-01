@@ -1,4 +1,5 @@
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -79,6 +80,134 @@ class Patterns(unittest.TestCase):
         self.assertEqual([("Inflated significance", "strong", [(7, "testament to")])], scan.scan(text, "en")[0])
 
 
+class TurkishMeasured(unittest.TestCase):
+    """Patterns whose strength was set by the measurement in references/turkish-measurement.md."""
+
+    def strengths(self, text):
+        return {name: strength for name, strength, _ in scan.scan(text, "tr")[0]}
+
+    def test_a_crowd_that_speaks_is_a_sign_and_a_named_person_is_not(self):
+        self.assertEqual("strong", self.strengths("Yetkililer çalışmaların süreceğini belirtti.").get("Vague attribution"))
+        self.assertEqual({}, self.strengths("Baraj Müdürü Selin Kaya çalışmaların süreceğini söyledi."))
+
+    def test_habit_words_are_weak(self):
+        for text in ("Bunu yalnızca Ali biliyordu.", "Yine de geldi.", "Kapı açıktı. Oysa kimse yoktu.", "Soğuk ama sıcak bir şehir."):
+            with self.subTest(text=text):
+                self.assertEqual({"Habit of current models": "weak"}, self.strengths(text))
+        self.assertEqual({}, self.strengths("Bunu sadece Ali biliyordu."))
+
+    def test_opposition(self):
+        for text in ("Köprü sadece bir geçit değil.", "Köprü ulaşımı kolaylaştırmakla kalmıyor, aynı zamanda kenti süslüyor.",
+                     "Sadece hızlı, ucuz ve güvenli değil, aynı zamanda sessiz."):
+            with self.subTest(text=text):
+                self.assertIn("Negative parallelism", self.strengths(text))
+        self.assertEqual({"Plain opposition (X değil, Y)": "weak"}, self.strengths("Sorun ekran değil, alışkanlık."))
+        self.assertNotIn("Negative parallelism", self.strengths("Bugün hava güzel değil. Yarın düzelir."))
+
+    def test_words_of_human_sales_copy_are_not_strong(self):
+        self.assertEqual({"Promotional word (common in human copy too)": "weak"}, self.strengths("Ekibimiz kapsamlı bir rapor hazırlar."))
+        self.assertIn("AI vocabulary (mostly older models)", self.strengths("Otel size eşsiz bir tatil deneyimi sunuyor."))
+
+    def test_a_named_witness_is_pointed_out(self):
+        for text in ("Köşedeki berber Cemal Usta dükkânı kapatıyor.", "Şoför güldü. \"Duman bu, sıkılınca gider\" dedi."):
+            with self.subTest(text=text):
+                self.assertEqual({scan.WITNESS: "weak"}, self.strengths(text))
+        for text in ("Bu usta işini bilir.", "Yaşlı teyze kapıyı açtı.", "Bakan, \"" + "sulama projesi kapsamında yer alan " * 4 + "barajı açtık\" dedi."):
+            with self.subTest(text=text):
+                self.assertNotIn(scan.WITNESS, self.strengths(text))
+
+    def test_literal_sentences_have_no_strong_sign(self):
+        for text in ("Kullanıcılar uyarı ekranını görünce durdu.", "Vatandaşlar öneri kutusuna not bıraktı.", "Çalışmalar gösteriş için yapılmadı.",
+                     "Bu yolculuk üç saat sürdü.", "Derin bir kuyu kazdılar.", "Zengin bir tüccarın kızıydı.", "Bahçede büyük bir yer ayırdık.",
+                     "Köyün ötesinde küçük bir dere akıyor.", "Doktor sadece hafta içi çalışıyor, cumartesi açık değil.", "Kapısını araladı ve dışarı baktı.",
+                     "Bu özellik ayarlar menüsünde gösterilir.", "Kapıyı değil, pencereyi açtım.", "Yarın dede oluyorum.", "Evdeki usta öğleden sonra gitti.",
+                     "Bebek için süt şart.", "Yemekte tuz önemli.", "Bu yüzük çok değerli.", "Sınavda en önemli konu trigonometriydi.",
+                     "Yalnız yaşamak kolay değil.", "Otobüs değil, bir minibüs geldi.", "Kahveyi sadece sabahları içerim ama bugün öyle değil.",
+                     "Vatandaşlar sabahtan beri beklediklerini söyledi.", "Araştırmacılar ayıların yavrularını uyardığını filme aldı.",
+                     "Bu durum babamı üzdü ve bize de öfkesini gösterdi.", "Kil elde şekillendirilir.", "Annem dolmaları derin ve geniş bir tencerede pişirdi.",
+                     "Kardan dolayı okullar tatil olmaya devam edecek.", "Babam otuz yıl aynı fabrikada usta olarak hizmet verdi.",
+                     "Fiyatlar arasında önemli bir fark yok."):
+            with self.subTest(text=text):
+                self.assertNotIn("strong", self.strengths(text).values())
+                self.assertNotIn(scan.WITNESS, self.strengths(text))
+
+    def test_calques(self):
+        name = "Possible calque (check every noun-verb pair, the list is far from complete)"
+        for text in ("Zinciri kesen önlemler sunulur.", "Saldırı yolunu dikkatli biçimde yürütüyoruz.", "Sorunları adresliyoruz.",
+                     "Riskler iş etkisine göre sıralanır.", "Tespit boşluğu tablosu hazırlanır.", "Testi önemli varlık ve risk senaryosu etrafında tasarlıyoruz."):
+            with self.subTest(text=text):
+                self.assertEqual("weak", self.strengths(text).get(name))
+        for text in ("Saldırı zincirini kıracak önlemler var.", "İp zincire takıldı, ipi kestik.", "İhtiyaç sahiplerinin adresleri alındı.", "Masanın etrafında oturduk.",
+                     "Sızma testi yaptık.", "Olay müdahalesi için kök neden arandı."):
+            with self.subTest(text=text):
+                self.assertNotIn(name, self.strengths(text))
+
+    def test_human_habits_are_not_signs(self):
+        self.assertEqual({}, self.strengths("Kitaptan ziyade filmi sevdim, fakat ikisi de iyi bir şekilde hazırlanmış."))
+
+
+class Shape(unittest.TestCase):
+    NARROW = " ".join(f"Kelime{i}a kelime{i}b kelime{i}c kelime{i}d kelime{i}e kelime{i}f kelime{i}g kelime{i}h." for i in range(24))
+    WIDE = " ".join(["Kurul toplandı."] * 3 + ["Kurul " + "bu konuyu ele alan kararı " * 6 + "açıkladı."]) + " "
+
+    def test_short_text_has_no_shape(self):
+        self.assertIsNone(scan.shape("Kurul toplandı. Karar çıktı."))
+        self.assertIsNone(scan.shape("Kurul toplandı. " * 12))
+
+    def test_figures(self):
+        longest, long, short, vocabulary = scan.shape(self.NARROW)
+        self.assertEqual((8, 0, 0, 100), (longest, long, short, vocabulary))
+        longest, long, short, _ = scan.shape(self.WIDE * 6)
+        self.assertEqual((32, 25, 75), (longest, long, short))
+
+    def test_headings_and_lists_do_not_count(self):
+        self.assertEqual(scan.shape(self.NARROW), scan.shape("# Uzun bir başlık\n\n" + self.NARROW + "\n\n- madde bir\n- madde iki"))
+
+    def test_hard_wrapped_text_keeps_its_shape(self):
+        import textwrap
+        text = "\n\n".join(self.WIDE * 2 for _ in range(3))
+        wrapped = "\n\n".join(textwrap.fill(p, 80) for p in text.split("\n\n"))
+        self.assertEqual(scan.shape(text), scan.shape(wrapped))
+        self.assertEqual(scan.structure(text), scan.structure(wrapped))
+        hit = ("Bu satır yeterince uzun bir satırdır ve burada kırılıyor çünkü köprü önemli bir\n"
+               "rol oynuyor, üstelik satırların hepsi aynı yerde ve cümlenin tam ortasında\nkesiliyor. Uzmanlara göre köprü eski.")
+        self.assertEqual([1, 3], sorted(line for _, strength, hits in scan.scan(hit, "tr")[0] if strength == "strong" for line, _ in hits))
+
+    def test_openings_are_found_in_every_paragraph(self):
+        for lang, text, name in (("tr", "Kurul dün toplandı.\n\nSonuç olarak karar çıktı.", "Summary closing"), ("tr", "Kapı açık.\n\nOysa kimse yok.", "Habit of current models"),
+                                 ("en", "We met.\n\nIn conclusion, it went well.", "Summary closing"), ("en", "We met.\nMoreover, it rained.", "Connector opening")):
+            with self.subTest(text=text):
+                self.assertEqual([text.count("\n") + 1], [line for n, _, hits in scan.scan(text, lang)[0] if n == name for line, _ in hits])
+
+    def test_wrapped_markdown(self):
+        for text in ("> Bu satır yeterince uzun bir satırdır ve köprü önemli bir\n> rol oynuyor.",
+                     "- Bu madde yeterince uzun bir maddedir ve köprü önemli bir\n  rol oynuyor.",
+                     "| Ad | Tür |\n|---|---|\n| Köprü | taş |\n\nBu satır yeterince uzun bir satırdır ve köprü önemli bir\nrol oynuyor."):
+            with self.subTest(text=text):
+                self.assertIn("Inflated significance", names(text, "tr"))
+                self.assertEqual(len(text), len(scan.unwrap(text)))
+
+    def test_a_paragraph_per_line_is_not_wrapped_text(self):
+        for text in ("İlk paragraf burada biter.\nİkinci paragraf da burada biter.\nÜçüncü de öyle.", "Başlık\nMetin burada.", "- bir\n- iki\n- üç"):
+            with self.subTest(text=text):
+                self.assertEqual(text, scan.unwrap(text))
+
+    def test_narrow_depends_on_the_genre(self):
+        text_shape = (20, 5, 10, 86)
+        self.assertTrue(scan.is_narrow(text_shape, "duyuru"))
+        self.assertFalse(scan.is_narrow(text_shape, "hikaye"))
+        self.assertFalse(scan.is_narrow((40, 40, 10, 76), "duyuru"))
+
+    def test_genre_table_in_the_guide_matches_the_scanner(self):
+        references = SCRIPTS.parent / "references"
+        table = (references / "turkish-measurement.md").read_text(encoding="utf-8")
+        guide = (references / "turkish-genres.md").read_text(encoding="utf-8")
+        for genre, (longest, long, _, vocabulary) in scan.GENRES.items():
+            with self.subTest(genre=genre):
+                self.assertIn("| %s | %d (%d-%d) | %d%% | %d%% |" % (genre, *longest, long[0], vocabulary[0]), table)
+                self.assertIn("(`%s`)" % genre, guide)
+
+
 class Structure(unittest.TestCase):
     def test_abbreviations_and_ordinals_do_not_split_sentences(self):
         self.assertEqual(1, scan.measure("Bu ad M.Ö. 6. yüzyılda Dr. Kaya tarafından okundu.")["sentences"])
@@ -114,6 +243,18 @@ class Compare(unittest.TestCase):
 
     def test_number_words(self):
         self.assertEqual(["  LOST  number word: ten"], scan.compare("It took ten days.", "It often took days."))
+        self.assertEqual([], scan.compare("İki kişi geldi.", "Oraya iki kişi geldi."))
+        self.assertEqual([], scan.compare("Masanın altı kirli.", "Masa kirli."))
+        self.assertEqual(["  LOST  number word: altı"], scan.compare("Orada altı kişi var.", "Orada kişiler var."))
+
+    def test_wrapping_is_not_a_difference(self):
+        import textwrap
+        text = ("The bridge was inspected last week by the lead engineer Whitmore, who said \"we will reopen the northern lane before the end of March\" "
+                "after a long meeting with the council of Bristol and the owners of the harbour.")
+        for width in (50, 65, 80):
+            with self.subTest(width=width):
+                self.assertEqual([], scan.compare(text, textwrap.fill(text, width)))
+                self.assertEqual(["  LOST  name: Whitmore"], scan.compare(textwrap.fill(text, width), text.replace(" Whitmore", "")))
 
     def test_part_of_a_longer_value_does_not_hide_a_difference(self):
         for old, new, line in (
@@ -148,6 +289,20 @@ class Compare(unittest.TestCase):
 
     def test_dropping_a_tracking_parameter_is_not_a_loss(self):
         self.assertEqual([], scan.compare("See https://a.org/x?utm_source=chatgpt.com now.", "See https://a.org/x now."))
+
+
+class Documents(unittest.TestCase):
+    SKILL = SCRIPTS.parent / "SKILL.md"
+
+    def test_steps_are_complete_and_in_order(self):
+        steps = self.SKILL.read_text(encoding="utf-8").split("## How to work")[1].split("\n## ")[0]
+        self.assertEqual(["1", "2", "3", "4"], re.findall(r"(?m)^\*\*(\d)\. ", steps))
+
+    def test_links_resolve(self):
+        for document in (self.SKILL, SCRIPTS.parent.parent.parent / "README.md", *(SCRIPTS.parent / "references").glob("*.md")):
+            for target in re.findall(r"\]\((?!https?:)([^)#]+)\)", re.sub(r"`[^`]*`", "", document.read_text(encoding="utf-8"))):
+                with self.subTest(document=document.name, target=target):
+                    self.assertTrue((document.parent / target).exists())
 
 
 class CommandLine(unittest.TestCase):
@@ -187,7 +342,26 @@ class CommandLine(unittest.TestCase):
     def test_turkish_medians_include_semicolons(self):
         out = self.run_scan("-", "--lang", "tr", stdin="Ekip hazırdı; ürün de hazırdı. Toplantı sabah başladı. " * 12).stdout
         self.assertIn("semicolons 125", out)
-        self.assertIn("human 0.45 / 14% / 1.6 / 37 / 4 / 0, model 0.35 / 0% / 0.5 / 0 / 0 / 8", out)
+        self.assertIn("human 0.50 / 10% / 1.3 / 19 / 2 / 0, model 0.38 / 0% / 0.8 / 6 / 0 / 0", out)
+
+    def test_decomposed_letters_and_byte_order_mark(self):
+        import unicodedata
+        text = "---\nbaslik: eşsiz\n---\nUzmanlara göre köprü eskidir."
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d, "a.md")
+            f.write_bytes("\ufeff".encode() + unicodedata.normalize("NFD", text).encode())
+            out = self.run_scan(str(f), "--lang", "tr").stdout
+        self.assertIn("Vague attribution: 1", out)
+        self.assertNotIn("eşsiz", out)
+
+    def test_genre_norms(self):
+        out = self.run_scan("-", "--lang", "tr", "--genre", "duyuru", stdin=Shape.NARROW).stdout
+        self.assertIn("Human duyuru", out)
+        self.assertIn("Narrow for the genre", out)
+        self.assertIn("Add --genre", self.run_scan("-", "--lang", "tr", stdin=Shape.NARROW).stdout)
+        self.assertNotIn("Shape:", self.run_scan("-", "--lang", "en", stdin=Shape.NARROW).stdout)
+        self.assertIn("Shape: not measured", self.run_scan("-", "--lang", "tr", "--genre", "kose", stdin="Kurul toplandı.").stdout)
+        self.assertEqual(2, self.run_scan("-", "--genre", "roman", stdin="Kurul toplandı.").returncode)
 
     def test_errors(self):
         self.assertIn("The text is empty.", self.run_scan("-").stderr)

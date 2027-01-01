@@ -2,7 +2,7 @@
 
 A skill for Claude Code (and other agents that read `SKILL.md`) that finds the signs of AI writing in a text and rewrites it so it reads like a person wrote it. It works on English and Turkish.
 
-It is based on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), the field guide Wikipedia editors keep for spotting generated text. That guide covers English only, so the Turkish part comes from a small measurement of our own.
+It is based on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), the field guide Wikipedia editors keep for spotting generated text. That guide covers English only, so the Turkish part comes from a measurement of our own.
 
 ## Example
 
@@ -41,9 +41,12 @@ You can also call it by name: `/humanize`.
 
 ## How it works
 
-Swapping "pivotal" for "important" leaves the sentence as empty as it was. The skill asks what each sentence tells the reader, states that directly, and deletes the sentence if there is nothing. Language comes second and formatting last.
+Swapping "pivotal" for "important" leaves the sentence as empty as it was, and mending a translated sentence leaves it translated. So the skill does not
+work through a list of signs. It asks what the text says, puts the text away, tells it in the language of the reader, and then compares with the source.
 
 It has to keep every number, name, quote, link and condition, and it may not add facts. When something is missing it tells you. When a claim looks wrong it leaves the claim in place and says why.
+
+The lists of signs are still there, for the other question: "did AI write this?"
 
 ## The scanner
 
@@ -60,23 +63,33 @@ Comparison: 233 → 122 words, certain+strong signs 21 → 0, placeholders 1 →
   No difference in numbers, names, quotes or links.
 ```
 
+For Turkish, `--genre` compares the sentence shape with human texts of the same genre:
+
+```sh
+python3 skills/humanize/scripts/scan.py yazi.md --genre kose
+```
+
 It gives no "AI score". One sign proves nothing, and people use all of these phrases too.
 
 ## What the Turkish measurement found
 
-We cut 12 Turkish Wikipedia articles from before June 2022 into 86 passages of about 18 sentences and compared them with 7 texts of similar length written by Claude Haiku.
+We collected about 30,000 Turkish texts in 16 genres, from encyclopedia entries and contracts to complaints and short stories, all in versions from
+before 2022. Against them we set 357 paragraphs and 96 full texts by current Claude models and about 4,000 paragraphs by GPT-4 and GPT-4o. Patterns were
+chosen on one half and checked on the other.
 
-| | Human, median | Model, median |
-|---|---|---|
-| Passages with a bare "…önemlidir / kritiktir" ("this is important") | 6% | 71% |
-| Sentences of 25 words or more | 14% | 0% |
-| Numbers per 1000 words | 37 | 0 |
-| Parentheses per 1000 words | 4 | 0 |
-| "-maktadır / -mektedir" per 1000 words | 5 | 0 |
+- **Word lists age.** Phrases such as "deneyim sunar" or "eşsiz" stand in 43% of GPT-4o paragraphs, 3% of human ones and 2% of those by current Opus and
+  Sonnet models. On whole texts by current models the strong word signs did no better than a coin.
+- **Shape lasts.** Current models write every genre in sentences of up to about 20 words and rarely repeat a word. People go to 20 words in a story, 38 in
+  a press release and 44 in a contract. 81% of model texts and 16% of human ones are narrow for their genre in both respects.
+- **Vivid detail proves nothing.** Asked for a column or a company page, current models invent the neighbour, the founding year and the customer count.
+- **Shape is a diagnosis, not a recipe.** A draft of this skill told the writer to lengthen sentences. Blind judges preferred the rewrites made without
+  that rule, so it is gone.
+- **Guidelines beat rules.** On subtle word-for-word translations from English a longer rule list changed nothing (17 of 54 left before, 16.5 after);
+  guidelines brought it down to 10 or 11. Some still get through, and freer telling can shift a claim, so read the result. In English the skill is level with its first version.
 
-The ending "-maktadır", often taken for an AI habit, was more common in the human texts. Even sentence length, another popular test, turned out to be weak: about one in five human passages of 20 sentences is as even as the average model text.
-
-The sample is small, comes from one model and mixes genres, and the Turkish patterns were tuned on it. Treat the numbers as a direction. The ranges are in [turkish.md](skills/humanize/references/turkish.md). Corrections and larger samples are welcome.
+The older belief that "-maktadır" is an AI habit is wrong for Turkish: on company pages 18% of human sentences end that way and almost none by current
+models. Details, genre table and limits are in
+[turkish-measurement.md](skills/humanize/references/turkish-measurement.md). Corrections and larger samples are welcome.
 
 ## Limits
 
@@ -84,6 +97,7 @@ The sample is small, comes from one model and mixes genres, and the Turkish patt
 - The scanner's comparison recognises a name only when it stands inside a sentence. If a name appears only as the first word of a sentence and the rewrite drops it, you get no warning.
 - A review can tell you which way a text leans. It cannot prove who wrote it, so do not use it to accuse a student or an applicant.
 - If you must disclose AI use (Wikipedia, coursework, journals), rewriting does not change that.
+- The current-model side of the Turkish measurement is one company's models, and the human side includes careless web text.
 - English patterns come from the Wikipedia guide, and we have not measured how often they appear in human English beyond seven older Wikipedia articles.
 
 ## Files
@@ -91,7 +105,11 @@ The sample is small, comes from one model and mixes genres, and the Turkish patt
 ```
 skills/humanize/SKILL.md               the instructions
 skills/humanize/references/signs.md    catalogue of signs, adapted from Wikipedia
-skills/humanize/references/turkish.md  Turkish patterns and the measurement
+skills/humanize/references/voice.md    how people write and where models drift
+skills/humanize/references/turkish-voice.md  thinking in Turkish instead of translating
+skills/humanize/references/turkish.md  catalogue of Turkish signs, for reviewing; punctuation
+skills/humanize/references/turkish-genres.md  16 Turkish genres: voice, source of knowledge, typical mistakes
+skills/humanize/references/turkish-measurement.md  the measurement, for reviewing
 skills/humanize/scripts/scan.py        the scanner
 tests/                                 python3 -m unittest discover tests
 ```

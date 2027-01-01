@@ -4,6 +4,7 @@
   scan.py text.md                     list the signs
   scan.py - < text.txt                read standard input
   scan.py new.md --before old.md      also show numbers, names, quotes and links that were lost or added
+  scan.py text.md --genre kose        Turkish: compare the sentence shape with human texts of that genre
 
 There is no single "AI score", on purpose: one sign proves nothing, and human writing has them too.
 Supports English and Turkish. Standard library only, Python 3.9+.
@@ -12,13 +13,16 @@ import argparse
 import re
 import statistics
 import sys
+import unicodedata
 from collections import Counter
 
 CERTAIN, STRONG, WEAK = "certain", "strong", "weak"
+WITNESS = "Named witness or short quotation (ask whether it is real)"
 PLACEHOLDER = "Unfilled placeholder"
 
 # (category, strength, [regex]), matched against lower-cased text.
 # "strong" means rare in human text; "weak" means common enough there to need company.
+# The Turkish strengths were set by measurement: see references/turkish-measurement.md.
 EN = [
     ("Inflated significance", STRONG, [
         r"\btestament to\b", r"\b(pivotal|crucial|vital|significant|key) (role|moment)\b", r"\bturning point\b",
@@ -61,16 +65,16 @@ EN = [
         r"\bnot (only|just|merely|simply)\b[^.;\n]{1,120}?(\bbut\b|\bit's\b|\bthey're\b|\bit is\b)",
         r"\b(is|are|was|were)(n't| not) (just |only |merely |simply |about )?[^.;,—\n]{1,60}[,;—–-]+ ?(it|they|this|that)('s|'re| is| are| was)\b",
         r"\b(it|this|that)('s not|'s n't| isn't| is not) [^.\n]{1,60}\. (it|this|that)('s| is)\b",
-        r"\bno [\w-]+, no [\w-]+, just\b", r"(^|[.!?] )rather than\b"]),
+        r"\bno [\w-]+, no [\w-]+, just\b", r"(?:^|(?<=[.!?] ))rather than\b"]),
     ("'rather than' contrast", WEAK, [r"\brather than\b"]),
     ("Rule of three", WEAK, [r"\b[\w'-]+, [\w'-]+,? (and|or) [\w'-]+\b"]),
     ("Promotional language", STRONG, [
         r"\bnestled\b", r"\bin the heart of\b", r"\bbreathtaking\b", r"\brenowned\b", r"\bgroundbreaking\b", r"\bdiverse array\b",
         r"\brich (cultural |history|heritage|tapestry)", r"\bnatural beauty\b", r"\bcommitment to\b", r"\bgame[- ]chang(er|ing)\b", r"\bcutting-edge\b"]),
-    ("Connector opening", WEAK, [r"(^|[.!?] )(additionally|moreover|furthermore|notably|consequently),"]),
-    ("Summary closing", WEAK, [r"(^|[.!?] )(in summary|in conclusion|overall|ultimately),"]),
+    ("Connector opening", WEAK, [r"(?:^|(?<=[.!?] ))(additionally|moreover|furthermore|notably|consequently),"]),
+    ("Summary closing", WEAK, [r"(?:^|(?<=[.!?] ))(in summary|in conclusion|overall|ultimately),"]),
     ("Chatbot chatter", STRONG, [
-        r"\bi hope this helps\b", r"(^|[.!?] )(certainly|of course|absolutely)!", r"\byou're absolutely right\b", r"\bwould you like me to\b",
+        r"\bi hope this helps\b", r"(?:^|(?<=[.!?] ))(certainly|of course|absolutely)!", r"\byou're absolutely right\b", r"\bwould you like me to\b",
         r"\blet me know if\b", r"\bfeel free to\b", r"(^|\n)here('s| is) (an?|your|the) [^.\n]{0,60}:", r"\bgreat question\b"]),
     ("Letter formula", STRONG, [
         r"\bi hope this (message|email|letter) finds you\b", r"\bi am writing to\b", r"\bthank you for your time and consideration\b",
@@ -87,51 +91,69 @@ TR = [
     ("Inflated significance", STRONG, [
         r"\b(önemli|kritik|hayati|merkezi|kilit|belirleyici|vazgeçilmez) (bir )?(rol|yere sahip|konum)", r"\b(büyük|hayati|kritik|ayrı bir) önem\w* (taşı|arz|sahip)",
         r"\bdönüm noktası", r"\bkilometre taşı", r"\b(kanıtı|göstergesi|yansıması) niteliğinde", r"\bgözler önüne ser", r"\bsimgesi haline gel",
-        r"\bvazgeçilmez (bir )?(parça|unsur|öğe)", r"\bönemini (bir kez daha )?(vurgula|ortaya koy|koru|göster)", r"\bköklü (bir )?(geçmiş|tarih|gelenek)"]),
+        r"\bvazgeçilmez (bir )?(parça|unsur|öğe)", r"\b(önemli|kritik|belirleyici) bir (yer|adım|unsur|etki)\w*", r"\bönemini (bir kez daha )?(vurgula|ortaya koy|koru|göster)", r"\bköklü (bir )?(geçmiş|tarih|gelenek)"]),
     ("Importance label (says it matters, not why)", STRONG, [
-        r"\b(önemli|kritik|değerli|temeli|şart|vazgeçilmez|önemli bir \w+|en (etkili|önemli|kritik) \w+)(dir|dır|tir|tır|dur|dür)?\.",
-        r"\ben (kritik|önemli) (nokta|konu|unsur|adım)\w*\b"]),
-    ("'Shaped the discussion' claim", STRONG, [r"\btartışmalar\w* (yön ver|zemin hazırla|beraberinde getir|kapı arala)", r"\bkapı(sını|lar|ları)? arala"]),
+        r"\b(önemli|kritik|değerli|temeli|şart|vazgeçilmez|önemli bir \w+|en (etkili|önemli|kritik) \w+)(dir|dır|tir|tır|dur|dür)\."]),
+    ("Bare importance label", WEAK, [r"\b(önemli|kritik|vazgeçilmez|çok değerli)\.", r"\ben (kritik|önemli) (nokta|konu|unsur|adım)\w*\b"]),
+    ("'Shaped the discussion' claim", STRONG, [r"\btartışmalar\w* (yön ver|zemin hazırla|beraberinde getir|kapı arala)", r"\bkapı(sını|lar|ları|larını)? arala(?!d)"]),
     ("Tacked-on commentary", STRONG, [
-        r"(^|[.!?] )bu (durum|yaklaşım|özellik|süreç|gelişme|sayede|başarı)\b[^.\n]{0,140}(vurgula|göster|ortaya koy|sağla|yansıt|katkı|pekiştir|güçlendir)\w*\.",
+        r"(?:^|(?<=[.!?] ))bu (durum|yaklaşım|süreç|gelişme|sayede|başarı)\b[^.\n]{0,140}(vurgula|göster(ir|iyor|mekte)|ortaya koy|sağla|yansıt|katkı|pekiştir|güçlendir)\w*\.",
         r"\b(önemli|büyük|ciddi|değerli) (bir )?katkı(lar)?(da)? (sağla|sun|bulun)", r"\b(vurgulayarak|pekiştirerek|gözeterek|zenginleştirerek)\b", r"\bkatma değer"]),
     ("Vague attribution", STRONG, [
-        r"\b(uzmanlara göre|birçok uzman|araştırmacılara göre|sektör temsilcileri|uzmanlar[^.\n]{0,60}(belirt|vurgul|ifade ed|öner|uyar))", r"\b(araştırmalar|çalışmalar) (\w+ )?(göster|ortaya koy|kanıtla)",
+        r"\b(uzmanlara göre|birçok uzman|araştırmacılara göre|sektör temsilcileri)",
+        r"\b(uzmanlar|yetkililer|araştırmacılar|bilim insanları|eleştirmenler)\b[^.\n]{0,120}\b"
+        r"(belirt|vurgul|ifade e|söyl|dikkat çek|uyar|öner|hatırlat|savun|dile getir)(iyor|ıyor|uyor|üyor|di|dı|du|dü|ti|tı|tu|tü|ed|ad|miş|mış|ir|er|ar|mekte|makta)(?!\w*[ğk])", r"\b(araştırmalar|çalışmalar) (\w+ )?(göster(?!iş)|ortaya koy|kanıtla)",
         r"\b(yaygın olarak|genel olarak) (kabul|bilin|değerlendiril)"]),
     ("Challenges-and-future formula", STRONG, [
         r"\bzorluklar\w* (karşı karşıya|yüzleş|mücadele)", r"\b(tüm )?bu zorluklara rağmen", r"\bzorlukları da beraberinde", r"\bgelecekte de\b[^.\n]{0,80}(devam|sürdür|koru)",
-        r"\bgelece(ğe|ğin) (umutla|şekillendir|inşa)", r"\bolmaya devam (et|edecek)"]),
-    ("Hedging disclaimer", STRONG, [
+        r"\bgelece(ğe|ğin) (umutla|şekillendir|inşa)", r"\b(önemli|kaynağı|ilham|parçası|simgesi) olmaya devam (et|edecek)"]),
+    ("Hedging disclaimer", WEAK, [
         r"\bunutulmamalıdır\b", r"\bunutmamak gerek", r"\b(belirtmek|vurgulamak|hatırlatmak|altını çizmek) (gerekir|gerekmektedir|önemlidir|isterim|isteriz)",
         r"\bdikkate alınmalıdır\b", r"\bolarak (ele alınmalı|değerlendirilmeli|yorumlanmamalı|görülmemeli)", r"\b(mevcut|eldeki) bilgilere göre\b",
         r"\bkamuya açık (kaynak|bilgi)"]),
-    ("AI vocabulary", STRONG, [
-        r"\bkapsamlı\b", r"\bderinlemesine\b", r"\bbütüncül\b", r"\byenilikçi\b", r"\btitizlikle\b", r"\bsorunsuz(ca)?\b", r"\bdinamik\b",
-        r"\bçığır aç", r"\bışık tut", r"\bharmanla", r"\bekosistem", r"\boptimize\b", r"\bkesintisiz\b", r"\bkusursuz\b",
-        r"\bsürdürülebilir (bir )?(başarı|büyüme|gelecek|kalkınma)", r"\bfarkındalı(k|ğ)\w* (artır|oluştur|yarat)", r"\bbir adım öteye", r"\bpotansiyelini\b",
-        r"\bdeneyim(i|ini|ler)? (sun|yaşat|sağla)", r"\bzengin (bir )?(kültür|tarih|içerik|miras)", r"\bbenzersiz\b", r"\betkileyici\b"]),
+    ("AI vocabulary (mostly older models)", STRONG, [
+        r"\bderinlemesine\b", r"\byenilikçi\b", r"\bdinamik\b", r"\bekosistem", r"\bharmanla", r"\bışık tut", r"\bsürdürülebilir\b",
+        r"\bfarkındalı(k|ğ)\w* (artır|oluştur|yarat)", r"\bdeneyim\w* (\w+ )?(sun|yaşat|sağla|vaat)", r"\b(olanak|imkan) (tanı|sun|sağla)", r"\bfırsat\w* sun",
+        r"\b(eşsiz|benzersiz|etkileyici|unutulmaz|büyüleyici)\b", r"\bilham (ver|al)", r"\b(zengin|derin|karmaşık) ve (çeşitli|anlamlı|çok katmanlı|etkileyici|karmaşık|köklü|renkli|detaylı|ilginç|özgün|güçlü|anlam|çok)\b",
+        r"\b(zengin|derin|karmaşık) bir (\w+ )?(kültür|tarih|içerik|miras|deneyim|anlam|bağ|etki|iz\b|anlayış|yelpaze|çeşitlilik|atmosfer|duygu|hikaye|yapı|süreç|konu|ilişki|gelenek)",
+        r"\b(gelece\w+|kültür\w*|kimli\w+|toplum\w*|anlayış\w*|hayat\w*|yaşam\w*|dünya\w*) (\w+ )?şekillen(dir|me)", r"\bpekiştir", r"\bzenginleştir(ir|iyor|erek|mekte|en)", r"\b(bütüncül|içgörü)", r"\bbir adım öteye"]),
+    ("Promotional word (common in human copy too)", WEAK, [
+        r"\bkapsamlı\b", r"\btitizlikle\b", r"\bsorunsuz(ca)?\b", r"\bkesintisiz\b", r"\bkusursuz\b", r"\bpotansiyelini\b", r"\bçığır aç", r"\boptimize\b"]),
+    ("Habit of current models", WEAK, [
+        r"\byalnızca\b", r"\byine de\b", r"\bdüzenli olarak\b", r"\bbu tür\b", r"(?:^|(?<=[.!?] ))oysa\b", r"\bhatırlatı(yor|r)\b",
+        r"\b(soğuk|sıcak|küçük|sade|basit|sessiz|eski|yavaş|zor|kısa) ama \w+"]),
     ("Ornate predicate instead of -dır/var", STRONG, [
-        r"\bolarak (öne çık|dikkat çek|karşımıza çık|hizmet ver|işlev gör|konumlan|nitelendiril)", r"\bile (dikkat çek|öne çık|ön plana çık)"]),
+        r"\bolarak (öne çık|dikkat çek|karşımıza çık|işlev gör|konumlan|nitelendiril)", r"\bile (dikkat çek|öne çık|ön plana çık)"]),
     ("Formal predicate (common in human text too)", WEAK, [r"\b(niteliği|özelliği) taşı", r"\bev sahipliği yap", r"\bkonumundadır\b"]),
     ("Negative parallelism", STRONG, [
-        r"\b(sadece|yalnızca|yalnız|salt)\b[^.;\n]{1,140}?\bdeğil(dir)?\b", r"\bdeğil(dir)?[,;:—–] ?(aynı zamanda|aksine|bilakis|tam tersine|bir)\b",
-        r"\bne [\w'-]+,? ne (de )?[\w'-]+[,;—–] (sadece|yalnızca)\b", r"\bötesinde\b[^.\n]{0,60}\b(bir|olarak)\b"]),
-    ("'-den ziyade' contrast", WEAK, [r"\bziyade\b", r"\bolmaktan (çok|öte)\b"]),
+        r"\b(sadece|yalnızca|salt)\b(?:(?! (?:ama|fakat|ancak) )[^.;,\n]){1,140}?\bdeğil(dir)?\b", r"\b(sadece|yalnızca)\b[^.;\n]{1,140}?\bdeğil(dir)?,? (aynı zamanda|bir de|üstelik)\b", r"\bdeğil(dir)?[,;:—–] ?(aynı zamanda|aksine|bilakis|tam tersine)\b",
+        r"\bne [\w'-]+,? ne (de )?[\w'-]+[,;—–] (sadece|yalnızca)\b", r"\b\w+m[ae]n[ıi]n (çok )?ötesinde\b",
+        r"\bkalm(az|ıyor|adı|ayıp|amış)\w*,? (aynı zamanda|üstelik)\b"]),
+    ("Plain opposition (X değil, Y)", WEAK, [r"\bdeğil[;,:] (?!mi\b)[^.\n]{3,90}[.!?]"]),
+    ("'hem ... hem de'", WEAK, [r"\bhem\b[^.\n]{2,80}\bhem de\b"]),
     ("Rule of three", WEAK, [r"\b[\w'-]+, [\w'-]+,? (ve|veya|ya da) [\w'-]+\b"]),
     ("List + 'gibi'", WEAK, [r", [^.;:,\n]{3,60} (ve|veya|ya da) [^.,;:\n]{2,40} gibi\b"]),
+    ("Possible calque (check every noun-verb pair, the list is far from complete)", WEAK, [
+        r"\bzincir(i|ini|leri|lerini) (\w+ )?kes\w+", r"\bsaldırı(yı|ları|sını)? (yolu\w* )?(\w+ biçimde )?(yürüt|icra)\w+", r"\btest\w* koş(tur|uyor|ar)\w*",
+        r"\b(sorun|risk|ihtiyaç|ihtiyac|konu|endişe|zorluk|zorluğ)\w* adresl(iyor|eyen|eyip|eyerek|emek|emekte|er|edi|enir|enmek|enen)\w*", r"\brisk\w* hafiflet\w+", r"\brisk\w* sahiplen\w+",
+        r"\b(güven|ilişki|ortaklık)\w* inşa e\w+", r"\bdeğer\w* teslim e\w+", r"\bhizmet(i|ler|leri|lerimizi|imizi)? teslim e\w+",
+        r"\biş etki(si|leri|sine|sini|sinin|lerini)\b", r"\b(tespit|kapsam) boşlu\w+", r"\brisk görünüm\w+", r"\bkanıtla (göster|sun)\w+",
+        r"\b(aksiyon alınabilir|eyleme (geçirilebilir|dönüştürülebilir))\b", r"\b(müşteri|kullanıcı|ekip|ekib)\w* güçlendir(ir|iyor|mek)\w*",
+        r"\b(varlı|senaryo|ihtiyaç|ihtiyac|risk|hedef)\w* (\w+ ){0,3}etrafında (tasarl|kurgul|planl|oluştur)\w*"]),
     ("Vague quantity", WEAK, [r"\b(birçok|pek çok|çok sayıda|çeşitli)\b"]),
     ("Filler or connector opening", WEAK, [
-        r"(^|[.!?] )(ayrıca|bununla birlikte|bu bağlamda|bu doğrultuda|bu noktada|öte yandan|dolayısıyla|bunun yanı sıra)\b",
+        r"(?:^|(?<=[.!?] ))(ayrıca|bununla birlikte|bu bağlamda|bu doğrultuda|bu noktada|öte yandan|dolayısıyla|bunun yanı sıra)\b",
         r"\bgünümüz(de|ün|ün hızla)?\b", r"\bhızla (değişen|gelişen|dijitalleşen)\b", r"\bsöz konusu\b", r"\bgiderek (artan|daha)\b"]),
-    ("Summary closing", STRONG, [r"(^|[.!?] )(sonuç olarak|özetle|özetlemek gerekirse|kısacası|genel olarak bakıldığında)\b"]),
+    ("Summary closing", STRONG, [r"(?:^|(?<=[.!?] ))(sonuç olarak|özetle|özetlemek gerekirse|kısacası|genel olarak bakıldığında)\b"]),
     ("Chatbot chatter", STRONG, [
-        r"\bumarım (bu |yardımcı|faydalı|işinize)", r"(^|[.!?] )(elbette|tabii ki|kesinlikle|harika bir soru)!", r"\bbaşka (bir )?sorunuz (olursa|varsa)",
+        r"\bumarım (bu |yardımcı|faydalı|işinize)", r"(?:^|(?<=[.!?] ))(elbette|tabii ki|kesinlikle|harika bir soru)!", r"\bbaşka (bir )?sorunuz (olursa|varsa)",
+        r"\b(yardımcı|yardım) (olmaktan|etmekten) (mutluluk|memnuniyet)", r"\bkesinlikle (haklısın|doğru|katılıyorum)", r"\bdaha fazla bilgi (almak|edinmek) ister",
         r"\bisterseniz\b[^.\n]{0,80}(yardımcı|hazırlay|ekley|düzenley)", r"(^|\n)işte [^.\n]{0,70}:", r"\bçekinmeyin\b", r"\bçekinmeden\b"]),
     ("Letter formula", STRONG, [
         r"\bumarım (bu (mesaj|e-?posta)|iyisinizdir|her şey yolunda)", r"\bmemnuniyet duyar", r"\bendişe(leri)?nizi anlıyor", r"\bdeğerli (zaman|vakt|iş ?birli|anlayış)",
-        r"\banlayışınız (ve|için)", r"\bverdiğimiz rahatsızlık", r"\bbilgilendirmek (amacıyla|istiyor|isterim|isteriz)", r"\bbilgilerinize sunar"]),
-    ("Announcement formula", STRONG, [r"\bheyecanla (paylaş|duyur)", r"\b(mutluluk|gurur) duyuyor", r"\bbu yolculu[kğ]"]),
-    ("Translationese", WEAK, [r", ve\b", r"\b\d+([.,]\d+)?%", r"\b(birçok|pek çok|birkaç) \w+(lar|ler)\b"]),
+        r"\banlayışınız (ve|için)", r"\bverdiğimiz rahatsızlık", r"\bbilgilendirmek (amacıyla|istiyor|isterim|isteriz)"]),
+    ("Announcement formula", STRONG, [r"\bheyecanla (paylaş|duyur)", r"\b(mutluluk|gurur) duyuyor", r"\bbu yolculu[kğ]\w* (yanımda|bana|bize|birlikte|boyunca bana|destek)"]),
+    ("Language slip (correct it, but it is no sign of AI)", WEAK, [r", ve\b", r"\b\d+([.,]\d+)?%", r"\b(birçok|pek çok|birkaç) \w+(lar|ler)\b"]),
 ]
 
 ARTIFACTS = [
@@ -159,6 +181,37 @@ FORMAT = [
 ]
 
 
+# Human Turkish by genre: whole texts from before 2022, median (10th-90th percentile) of
+# longest sentence in every 12, % of sentences of 20+ words, % of 6 or fewer, different words among 150 (%).
+GENRES = {
+    "ansiklopedi": ((29, 21, 42), (22, 8, 45), (12, 0, 35), (80, 72, 85)),
+    "haber": ((30, 20, 44), (27, 6, 56), (10, 0, 34), (80, 69, 86)),
+    "kose": ((27, 18, 41), (18, 4, 47), (17, 0, 38), (83, 77, 88)),
+    "akademik": ((27, 19, 42), (22, 5, 48), (21, 0, 47), (77, 70, 83)),
+    "popbilim": ((30, 22, 42), (26, 10, 52), (7, 0, 21), (81, 75, 86)),
+    "nasil": ((23, 16, 34), (11, 0, 33), (12, 0, 33), (76, 67, 83)),
+    "kurumsal": ((31, 22, 45), (31, 9, 62), (5, 0, 19), (78, 70, 84)),
+    "siber": ((32, 24, 48), (32, 12, 63), (6, 0, 21), (79, 72, 85)),
+    "sikayet": ((27, 19, 35), (14, 5, 30), (28, 12, 44), (82, 75, 87)),
+    "yorum": ((28, 18, 42), (19, 4, 45), (17, 0, 41), (83, 78, 88)),
+    "resmi": ((44, 29, 62), (50, 23, 76), (6, 0, 22), (74, 65, 81)),
+    "duyuru": ((38, 26, 55), (40, 16, 68), (7, 0, 27), (79, 69, 84)),
+    "gezi": ((26, 19, 41), (18, 4, 48), (10, 0, 28), (81, 73, 87)),
+    "blog": ((26, 17, 41), (15, 3, 42), (19, 2, 42), (83, 75, 87)),
+    "hikaye": ((20, 13, 32), (5, 0, 19), (37, 11, 59), (83, 75, 89)),
+    "konusma": ((33, 21, 50), (27, 6, 52), (10, 0, 35), (82, 76, 85)),
+}
+NARROW = "81% of unseen model texts were, and 16% of human ones."
+MODEL_SHAPE = "19 / 5% / 14% / 87%"
+
+
+KIN = "usta|teyze|abi|ağabey|abla|amca|dayı|dede|nine"
+CAPITAL = "[A-ZÇĞİÖŞÜ]"
+# A name counts inside a sentence ("berber Cemal usta"), or at its start if the title is capitalised too ("Cemal Usta").
+WITNESSES = [r"(?<=[\w,;] )%s\w+ (?i:%s)\b" % (CAPITAL, KIN), r"\b%s\w+ (?:%s)\b" % (CAPITAL, "|".join(k.capitalize() for k in KIN.split("|"))),
+             r"[\"“](?:[^\s\"”]+\s+){1,11}[^\s\"”]+[\"”],? (?:dedi|diyor|derdi)\b"]
+
+
 def fold(text, lang):
     """Lower-case without changing the length (Turkish I/İ included) and straighten curly apostrophes.
 
@@ -177,6 +230,31 @@ def mask(text):
     for pattern in (r"```.*?```", r"<!--.*?-->", r"`[^`\n]+`", r"https?://\S+"):
         text = re.sub(pattern, blank, text, flags=re.S)
     return text
+
+
+def unwrap(text):
+    """If the text is hard-wrapped, turn the line ends inside paragraphs into spaces. The length stays, and with it the line numbers.
+
+    Wrapped means: most lines that have a line right below them are of moderate length and stop in mid-sentence.
+    """
+    lines = text.split("\n")
+    quote = re.compile(r"[ \t]*(?:>[ \t]?)+")
+    body = [quote.sub(lambda m: " " * len(m.group()), line) for line in lines]
+    quoted = [bool(quote.match(line)) for line in lines]
+    block = re.compile(r"[ \t]*(?:#|\||[-*•]\s|\d+[.)]\s|$)")  # headings, tables, list items and blank lines start afresh
+    inner = [i for i in range(len(lines) - 1) if body[i].strip() and not re.match(r"[ \t]*[#|]", body[i]) and not block.match(body[i + 1])
+             and quoted[i] == quoted[i + 1]]
+    moderate = [i for i in inner if len(lines[i].rstrip()) <= 160]
+    middle = [i for i in moderate if not re.search(r"[.!?…:][\"”’)]*\s*$", lines[i])]
+    if not moderate or len(moderate) < 0.8 * len(inner) or len(middle) < 0.6 * len(moderate):
+        return text
+    if not 28 <= statistics.median(len(lines[i].rstrip()) for i in moderate) <= 130:
+        return text
+    if len(moderate) == 1 and not body[moderate[0] + 1].lstrip()[:1].islower():
+        return text
+    joined = set(moderate)
+    return "".join((body[i] if i in joined or i - 1 in joined else line) + ("" if i == len(lines) - 1 else " " if i in joined else "\n")
+                   for i, line in enumerate(lines))
 
 
 ABBREVIATION = r"\b(?:[A-ZÂÇĞİÎÖŞÜÛ]|Dr|Prof|Doç|Av|Sn|vb|vs|bkz|örn|yy|No|Mr|Mrs|Ms|St|Jr|e\.g|i\.e|etc)\."
@@ -198,15 +276,22 @@ def detect_language(text):
 
 
 def find(text, patterns, folded):
-    """Return (line, excerpt) for every match; overlapping matches count once."""
+    """Return (line, excerpt) for every match; overlapping matches count once.
+
+    Runs of spaces count as one, so that a phrase is found across an indented line break too.
+    """
+    kept = [i for i, c in enumerate(folded) if not (c == " " and i and folded[i - 1] == " ")]
+    squeezed = "".join(folded[i] for i in kept)
     taken, hits = [], []
     for pattern in patterns:
-        for m in re.finditer(pattern, folded):
-            a, b = m.span()
-            if a == b or any(a < y and x < b for x, y in taken):
+        for m in re.finditer(pattern, squeezed, re.M):
+            if m.start() == m.end():
+                continue
+            a, b = kept[m.start()], kept[m.end() - 1] + 1
+            if any(a < y and x < b for x, y in taken):
                 continue
             taken.append((a, b))
-            start = a + len(m.group()) - len(m.group().lstrip())
+            start = a + len(text[a:b]) - len(text[a:b].lstrip())
             hits.append((text.count("\n", 0, start) + 1, " ".join(text[a:b].split())))
     return sorted(hits)
 
@@ -219,7 +304,7 @@ def is_name_list(excerpt):
 
 def scan(text, lang):
     prose = mask(text)
-    folded = fold(prose, lang)
+    folded = fold(unwrap(prose), lang)
     signs = []
     for name, pattern in ARTIFACTS:
         if hits := find(text, [pattern], text):
@@ -230,6 +315,8 @@ def scan(text, lang):
             hits = [h for h in hits if not is_name_list(h[1])]
         if hits:
             signs.append((name, strength, hits))
+    if lang == "tr" and (hits := find(prose, WITNESSES, unwrap(prose))):
+        signs.append((WITNESS, WEAK, hits))
     formatting = [(name, len(re.findall(pattern, prose))) for name, pattern in FORMAT
                   if not (name == CURLY and lang == "tr")]  # curly is the standard form in Turkish
     formatting.append(("Bold in text", len(re.findall(r"\*\*[^*\n]+\*\*", prose))))
@@ -237,7 +324,7 @@ def scan(text, lang):
 
 
 def measure(text):
-    prose = drop_inner_dots(re.sub(r"(?m)^\s*#.*$", "", mask(text)))
+    prose = drop_inner_dots(re.sub(r"(?m)^\s*#.*$", "", unwrap(mask(text))))
     sentences = [s for s in re.split(r"(?<=[.!?…])\s+|\n{2,}|\n(?=\s*[-*•\d])", prose) if len(re.findall(r"\w+", s)) > 1]
     lengths = [len(re.findall(r"[\w'’-]+", s)) for s in sentences]
     return {"words": len(re.findall(r"[\w'’-]+", prose)), "sentences": len(lengths),
@@ -248,7 +335,7 @@ def measure(text):
 def structure(text):
     """Rhythm and density of specifics, over paragraphs of two or more sentences. None if the text is too short."""
     paragraphs = []
-    for p in re.split(r"\n+", drop_inner_dots(mask(text))):
+    for p in re.split(r"\n+", drop_inner_dots(unwrap(mask(text)))):
         if re.match(r"\s*(#|[-*•|>]|\d+[.)]\s)", p):
             continue
         lengths = [len(re.findall(r"\w+", s)) for s in re.split(r"(?<=[.!?…])\s+", p) if re.search(r"\w", s)]
@@ -266,7 +353,26 @@ def structure(text):
             "semicolons": 1000 * prose.count(";") / words, "sentences": len(lengths)}
 
 
-NUMBER_WORDS = r"\b(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüzde|bin|binlerce|milyon|milyar|yarısı|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds?|thousands?|millions?|billions?|half)\b"
+def shape(text):
+    """Range of sentence length and repetition of words. None below 10 sentences or 150 words."""
+    prose = drop_inner_dots(re.sub(r"(?m)^\s*(#|[-*•|>]|\d+[.)]\s).*$", "", unwrap(mask(text))))
+    lengths = [n for p in re.split(r"\n+", prose) for s in re.split(r"(?<=[.!?…])[\"”’)]*\s+", p)
+               if (n := len(re.findall(r"[\w'’-]+", s))) > 1]
+    words = re.findall(r"[\w'-]+", fold(prose, "tr"))
+    if len(lengths) < 10 or len(words) < 150:
+        return None
+    windows = [lengths[i:i + 12] for i in range(0, len(lengths) - 9, 12)]
+    return (statistics.mean(max(w) for w in windows), 100 * sum(n >= 20 for n in lengths) / len(lengths),
+            100 * sum(n <= 6 for n in lengths) / len(lengths),
+            100 * statistics.mean(len(set(words[i:i + 150])) / 150 for i in range(0, len(words) - 149, 150)))
+
+
+def is_narrow(measured, genre):
+    longest, _, _, vocabulary = measured
+    return longest < 0.85 * GENRES[genre][0][0] and vocabulary > GENRES[genre][3][0]
+
+
+NUMBER_WORDS = r"\b(iki|üç|dört|beş|(?<![ıiuü]n )altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüzde|bin|binlerce|milyon|milyar|yarısı|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds?|thousands?|millions?|billions?|half)\b"
 
 
 def facts(text):
@@ -277,7 +383,7 @@ def facts(text):
     found = {"link": {link.rstrip(".,;:!?'`*’”") for link in re.findall(r"https?://[^\s)>\]\"]+", text)}}
     text = re.sub(r"https?://\S+", " ", text)
     found["number"] = {n.rstrip(".,:/") for n in re.findall(r"\d[\d.,:/]*", text)}
-    found["number word"] = set(re.findall(NUMBER_WORDS, text.lower()))
+    found["number word"] = set(re.findall(NUMBER_WORDS, text.replace("İ", "i").lower()))
     found["quote"] = {" ".join(q.split()) for q in re.findall(r"[\"“«]([^\"”»\n]{3,}?)[\"”»]", text)}
     text = re.sub(r"(?m)^(\s*(?:[-*•]|\d+[.)])\s+)\*\*[^*\n]+\*\*:?", r"\1", text)  # bold item headers are not names
     text = re.sub(r"(?m)^\s*(#.*|\s*(?:[-*•]|\d+[.)])\s+)", "\n", text.replace("**", ""))
@@ -292,7 +398,7 @@ def occurs(value, text):
 
 
 def compare(old, new):
-    old, new = old.replace("–", "-"), new.replace("–", "-")
+    old, new = unwrap(old.replace("–", "-")), unwrap(new.replace("–", "-"))
     before, after = facts(old), facts(new)
     lines = []
     for kind in before:
@@ -311,9 +417,11 @@ def compare(old, new):
 def read(path):
     try:
         if path == "-":
-            return sys.stdin.read()
-        with open(path, encoding="utf-8") as f:
-            return f.read()
+            text = sys.stdin.read()
+        else:
+            with open(path, encoding="utf-8-sig") as f:
+                text = f.read()
+        return unicodedata.normalize("NFC", text.lstrip("\ufeff"))
     except (OSError, UnicodeDecodeError) as e:
         sys.exit(f"Cannot read {path} ({e.__class__.__name__})")
 
@@ -323,6 +431,7 @@ def main():
     p.add_argument("file", help="text file, or - for standard input")
     p.add_argument("--lang", choices=["auto", "en", "tr"], default="auto")
     p.add_argument("--before", metavar="OLD", help="the version before the rewrite")
+    p.add_argument("--genre", choices=sorted(GENRES), help="Turkish only: human norms to compare the sentence shape with")
     p.add_argument("--examples", type=int, default=6, help="examples to show per category (default 6)")
     a = p.parse_args()
 
@@ -351,7 +460,19 @@ def main():
         if s["sentences"] < 20:
             print("  Fewer than 20 sentences: ignore the rhythm figures, human passages this short are often just as even.")
         elif lang == "tr":
-            print("  (Turkish medians: human 0.45 / 14% / 1.6 / 37 / 4 / 0, model 0.35 / 0% / 0.5 / 0 / 0 / 8; ranges overlap, genre matters)")
+            print("  (Turkish medians: human 0.50 / 10% / 1.3 / 19 / 2 / 0, model 0.38 / 0% / 0.8 / 6 / 0 / 0; ranges overlap, genre matters)")
+    if lang == "tr" and (f := shape(text)):
+        print("Shape: longest sentence in 12: {:.0f} words, 20+ words: {:.0f}%, 6 or fewer: {:.0f}%, different words in 150: {:.0f}%".format(*f))
+        print(f"  Typical model text, any genre: {MODEL_SHAPE}")
+        if a.genre:
+            print(f"  Human {a.genre}, median (10th-90th percentile): "
+                  + " / ".join(f"{m}{u} ({lo}-{hi})" for (m, lo, hi), u in zip(GENRES[a.genre], ("", "%", "%", "%"))))
+            if is_narrow(f, a.genre):
+                print("  Narrow for the genre: no long sentence and hardly a repeated word. " + NARROW)
+        else:
+            print("  Add --genre for the human range: " + ", ".join(GENRES))
+    elif lang == "tr" and a.genre:
+        print("Shape: not measured, the text has fewer than 10 sentences or 150 words. Do not judge it by sentence length.")
     for strength in (CERTAIN, STRONG, WEAK):
         for name, s, hits in signs:
             if s != strength:
