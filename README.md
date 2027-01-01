@@ -125,6 +125,10 @@ skills/humanize/scripts/scan.py        the scanner
 tests/                                 python3 -m unittest discover tests
 ```
 
+## Thanks
+
+Thanks to Mr.Gedik ([@h4ck2s3c](https://twitter.com/h4ck2s3c) on Twitter).
+
 ## License
 
 The code and this README are under the [MIT license](LICENSE). The skill's text (`SKILL.md` and `references/`) adapts Wikipedia, so it is under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt), with credit to the contributors of [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). This project is not affiliated with Wikipedia or the Wikimedia Foundation.
